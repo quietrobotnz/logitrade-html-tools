@@ -22,7 +22,7 @@ See [index.html](https://tools.julianwyngaard.dev) for the full, generated list,
 
 ```bash
 # Clone the repo
-git clone https://github.com/julianwyngaard/logitrade-html-tools.git
+git clone https://github.com/quietrobotnz/logitrade-html-tools.git
 cd logitrade-html-tools
 
 # Build the index and colophon pages
