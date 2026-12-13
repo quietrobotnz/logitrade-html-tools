@@ -79,7 +79,7 @@ function generateHTML(categories) {
     <p class="lede">The <a href="colophon.html">colophon</a> lists commit messages and transcripts for every tool.</p>
 ${toolsList}
     <footer>
-        <a href="https://github.com/julianwyngaard/logitrade-html-tools">Source on GitHub</a> |
+        <a href="https://github.com/quietrobotnz/logitrade-html-tools">Source on GitHub</a> |
         <a href="colophon.html">Colophon</a>
     </footer>
 </body>

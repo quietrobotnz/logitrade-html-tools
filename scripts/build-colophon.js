@@ -98,7 +98,7 @@ function generateHTML(tools) {
 ${toolEntries}
     <footer>
         <a href="index.html">All Tools</a> |
-        <a href="https://github.com/julianwyngaard/logitrade-html-tools">Source on GitHub</a>
+        <a href="https://github.com/quietrobotnz/logitrade-html-tools">Source on GitHub</a>
     </footer>
 </body>
 </html>
