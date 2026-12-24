@@ -142,7 +142,7 @@
       "description": "Look up domain registration details (registrar, dates, status, nameservers, contacts) via RDAP, the successor to WHOIS. Shareable via URL.",
       "category": "networking",
       "created": "2026-12-05",
-      "updated": "2026-12-06"
+      "updated": "2026-12-24"
     }
   ],
   "categories": {
