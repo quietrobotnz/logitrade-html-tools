@@ -10,6 +10,7 @@ Look up who registered a domain, when, and how it is set up, using RDAP (the off
 - **Contacts**: registrant, administrative, technical, billing and abuse contacts. Each comes from the registrar's record when it has anything usable, otherwise the registry's; the two are combined field by field only for the abuse contact, or when both records name the same contact handle, so details of two different parties are never fused into one line. Only the domain's own top-level contacts are used (a registrar's own staff are never shown as the domain's contacts); only the abuse contact may sit inside the registrar's entry. Placeholders such as "REDACTED", "Data Protected" or "Withheld" are never shown as details, and contacts with nothing left after redaction read "Redacted for privacy". A name and organisation that are the same are shown once. The abuse line leaves out a name that only repeats the registrar shown above it
 - **Registry and registrar records**: the tool asks the registry, then follows its link to the registrar, which usually holds the fuller record; both raw records are shown underneath, untouched, with Copy buttons
 - **Subdomains**: `www.bbc.co.uk` is looked up as `bbc.co.uk`, and the page says "Showing bbc.co.uk, the registered domain for www.bbc.co.uk". When the Public Suffix List is available, the tab takes the registered domain's name whatever the outcome: registered, not registered, or a failed lookup. The Public Suffix List says where the registered part of a name begins (`co.uk`, `com.au` and `nsw.edu.au` are endings domains are registered under), so each lookup makes a single request to the registry. An ending typed on its own, such as `co.uk`, is reported as "an ending that domains are registered under, not a domain itself" without asking the registry
+- **Paste anything**: a pasted URL, email address or subdomain is cut down to its registered domain in the box, so `https://www.shop.example.co.nz/page` becomes `example.co.nz`. Pasting a list does the same for each entry
 - **Tabs**: hold up to 10 domains at once; paste several domains separated by spaces or commas to open a tab for each; looking up a domain that is already open looks it up again, in the single view and while comparing. Entries that are not valid domains, or past the tenth, are left out and the status line says so
 - **Compare**: with two or more tabs open, show every domain side by side in one table; Copy table gives tab-separated text that pastes into a spreadsheet. Values never wrap mid-word: columns grow and the table scrolls sideways, with a fade at the edge while more columns are hidden. A column whose registrar record could not be loaded is marked **Partial**
 - **Clear failure messages**: "Can't look up .de domains — no lookup service (RDAP) is listed for .de", "No registration found for …", being offline, a slow server, rate limiting, registry errors and unreachable servers are each named in plain words; "no registration found" never claims a domain is available. A failed lookup is shown in a marked error box with **Try again**, except when asking again cannot help
@@ -19,7 +20,7 @@ Look up who registered a domain, when, and how it is set up, using RDAP (the off
 
 ## Usage
 
-1. Enter a domain (e.g. `example.com`), a URL or an email address; the tool reduces it to the domain
+1. Enter a domain (e.g. `example.com`), a URL or an email address; the tool reduces it to the registered domain, straight away when you paste
 2. Click **Look up** (or press Enter)
 3. Read the summary; open **Raw registry record** or **Raw registrar record** for every detail
 4. Look up more domains to add tabs; click a tab to switch, or `×` to close it. Left and Right arrow keys move between tabs; Home and End jump to the first and last
@@ -56,3 +57,5 @@ Opening a link looks up only the selected domain (or every domain in compare vie
 2026-12-05 - Finds the registered domain with the Public Suffix List; looks up .io, .us, .ch, .me and .co; says on the page that it uses RDAP; steadier compare table and clearer failed lookups
 
 2026-12-06 - Renamed from WHOIS Lookup to Domain Lookup; the address is now domain-lookup.html
+
+2026-12-24 - Pasting a URL or subdomain puts just the registered domain in the box; a comma inside a URL no longer splits it

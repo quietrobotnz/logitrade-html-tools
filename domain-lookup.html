@@ -661,11 +661,28 @@
 
         const MAX_INPUT_PARTS = 100;
 
+        // The entries of text separated by whitespace, commas or semicolons. A comma or semicolon inside a URL's
+        // path belongs to the URL, unless another URL starts right after it.
+        function splitInput(raw) {
+            const text = typeof raw === 'string' ? raw : '';
+            return text.split(/\s+/).flatMap(chunk => {
+                const entries = [];
+                chunk.split(/([,;]+)/).forEach((piece, i, pieces) => {
+                    if (i % 2 || !piece) return;
+                    const last = entries.length - 1;
+                    const insideUrl = last >= 0 && /^[a-z][a-z0-9+.-]*:\/\/[^/?#]*[/?#]./i.test(entries[last]);
+                    if (insideUrl && !/^[a-z][a-z0-9+.-]*:\/\//i.test(piece)) entries[last] += pieces[i - 1] + piece;
+                    else entries.push(piece);
+                });
+                return entries;
+            });
+        }
+
         // Up to MAX_TABS domains from text separated by whitespace, commas or semicolons, cleaned, without
         // duplicates, looking at no more than MAX_INPUT_PARTS entries. `skipped` counts the entries that were
         // not valid domains; `overflow` says entries were left over once the list stopped.
         function parseInputList(raw) {
-            const parts = (typeof raw === 'string' ? raw : '').split(/[\s,;]+/).filter(Boolean);
+            const parts = splitInput(raw);
             const names = [];
             let skipped = 0;
             let examined = 0;
@@ -2308,6 +2325,34 @@
             if (warning) showStatus(warning, 'warning');
         }
 
+        // Pasted URLs, email addresses and subdomains go into the field as their registered domains, so the field
+        // shows what will be looked up. Entries that are not domains stay as pasted, and text without any domain
+        // is left to the browser. The hostnames go in at once and are shortened when the suffix list is ready,
+        // which is immediate when a copy is stored, unless the field has changed by then.
+        async function pasteDomains(event) {
+            const parts = splitInput(event.clipboardData ? event.clipboardData.getData('text') : '');
+            if (parts.length > MAX_INPUT_PARTS || !parts.some(cleanInput)) return;
+            event.preventDefault();
+
+            const field = els.domain;
+            const start = field.selectionStart;
+            const insert = (shorten, end) => {
+                const entries = parts.map(part => {
+                    const name = cleanInput(part);
+                    return name ? readableName(shorten(name)) : part;
+                });
+                const text = Array.from(new Set(entries)).join(', ');
+                field.setRangeText(text, start, end, 'end');
+                return start + text.length;
+            };
+            const end = insert(name => name, field.selectionEnd);
+            const pasted = field.value;
+
+            const rules = await loadSuffixRules();
+            // An ending such as co.uk has no registered domain and stays as it is.
+            if (rules && field.value === pasted) insert(name => registrableName(name, rules) || name, end);
+        }
+
         // Precedence: URL, then localStorage, then an empty page. Only the selected tab is fetched,
         // or every tab in compare view. A link that dropped entries says so.
         function restoreTabs() {
@@ -2365,6 +2410,7 @@
             els.domain.addEventListener('keydown', event => {
                 if (event.key === 'Enter') run();
             });
+            els.domain.addEventListener('paste', pasteDomains);
             restoreTabs();
         }
 
