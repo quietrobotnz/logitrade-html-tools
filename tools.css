@@ -408,33 +408,176 @@ footer {
 footer a { color: var(--primary); }
 
 /* ---- Site chrome (index.html, colophon.html) ---- */
-.tools-list {
+/* The homepage search box. .finder-hint sits inside its right edge. */
+.finder {
+    position: relative;
+    margin: 1.25rem 0 1.5rem;
+}
+
+.finder input[type="search"] {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    font-size: 1.2rem;
+    border-color: var(--muted);
+    appearance: none;
+}
+
+.finder input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.finder input::placeholder {
+    color: var(--muted);
+}
+
+.finder-hint {
+    position: absolute;
+    top: 0;
+    right: 1rem;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 60%;
+    font-size: 0.9rem;
+    color: var(--muted);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.finder-hint kbd {
+    padding: 0 0.4rem;
+    font-family: inherit;
+    font-size: 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-alt);
+}
+
+.finder-hint b {
+    font-weight: 600;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* The homepage list: category | name | description. */
+.index-group {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    border-top: 1px solid var(--line);
+    padding: 0.5rem 0;
+}
+
+.index-group h2 {
+    margin: 0;
+    padding: 0.35rem 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.index-list {
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
-.tools-list li {
-    margin: 0.75rem 0;
-    padding: 0.9rem 1rem;
-    background: var(--surface-alt);
-    border: 1px solid var(--line);
+.index-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    gap: 0 1rem;
+    padding: 0.35rem 0.6rem;
     border-radius: var(--radius);
+    line-height: 1.5;
 }
 
-.tools-list a {
-    font-size: 1.05rem;
+.index-row a {
     font-weight: 600;
-    color: var(--primary);
     text-decoration: none;
 }
 
-.tools-list a:hover { text-decoration: underline; }
+.index-row a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+}
 
-.tools-list p {
-    margin: 0.25rem 0 0;
-    font-size: 0.92rem;
+.index-row a:focus-visible {
+    outline: none;
+}
+
+.index-row a:focus-visible::after {
+    outline: 2px solid var(--primary);
+}
+
+.index-row p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.65;
     color: var(--muted);
+}
+
+.index-row:hover {
+    background: var(--surface-alt);
+}
+
+.index-row.selected {
+    background: var(--info-bg);
+}
+
+.index-row.selected p,
+.index-row.selected .index-cat {
+    color: var(--ink);
+}
+
+.index-row mark {
+    color: inherit;
+    background: none;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+.index-row .badge {
+    font-weight: 400;
+    margin-right: 0.25rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--info-ink);
+    line-height: 1.4;
+}
+
+.index-results {
+    border-top: 1px solid var(--line);
+    padding: 0.5rem 0;
+}
+
+/* Results keep the browse view's columns, so names stay put as you type. */
+.index-results .index-row {
+    grid-template-columns: 8.4rem 15.7rem minmax(0, 1fr);
+    padding-left: 0;
+    gap: 0;
+}
+
+.index-results .index-row a {
+    padding: 0 1rem 0 1.2rem;
+}
+
+.index-cat {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--muted);
+    padding-left: 0.6rem;
+}
+
+.index-empty {
+    padding: 1rem 0;
+}
+
+.index-about {
+    margin-top: 1.5rem;
 }
 
 .tool {
@@ -530,6 +673,21 @@ footer a { color: var(--primary); }
     .segmented button { flex: 1; }
 
     .tool { padding: 1rem; }
+
+    .finder input[type="search"] { font-size: 1.05rem; }
+    .finder-hint { display: none; }
+
+    .index-group { display: block; }
+    .index-list { margin: 0 -0.6rem; }
+
+    .index-row,
+    .index-results .index-row {
+        display: block;
+        padding: 0.5rem 0.6rem;
+    }
+
+    .index-results .index-row a { padding: 0; }
+    .index-cat { display: none; }
 }
 
 /* ---- Reduced motion ---- */

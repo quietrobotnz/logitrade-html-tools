@@ -5,6 +5,7 @@
       "name": "JSON Formatter",
       "description": "Format, validate, and minify JSON. Shareable via URL.",
       "category": "data",
+      "tags": ["pretty print", "prettify", "beautify", "minify", "validate", "lint"],
       "created": "2026-01-18",
       "updated": "2026-01-18"
     },
@@ -13,6 +14,7 @@
       "name": "Word & Character Counter",
       "description": "Count words and characters with multi-section support. Shareable via URL.",
       "category": "data",
+      "tags": ["text", "word count", "length", "letters"],
       "created": "2026-01-19",
       "updated": "2026-01-19"
     },
@@ -21,6 +23,7 @@
       "name": "JSON Diff Tool",
       "description": "Compare two JSON documents with Git-like diff visualization. Shareable via URL.",
       "category": "data",
+      "tags": ["compare", "difference", "changes"],
       "created": "2026-01-22",
       "updated": "2026-01-22"
     },
@@ -29,6 +32,7 @@
       "name": "Subnet Calculator",
       "description": "Visual subnet division and joining for IP address planning. Shareable via URL.",
       "category": "networking",
+      "tags": ["network", "ip", "cidr", "netmask", "vlsm"],
       "created": "2026-01-24",
       "updated": "2026-01-24"
     },
@@ -37,6 +41,7 @@
       "name": "Lorem Ipsum Generator",
       "description": "Generate placeholder text by words, characters, sentences, or paragraphs. Shareable via URL.",
       "category": "data",
+      "tags": ["text", "placeholder", "dummy", "filler"],
       "created": "2026-01-26",
       "updated": "2026-01-26"
     },
@@ -45,6 +50,7 @@
       "name": "JWT Decoder",
       "description": "Decode and inspect JSON Web Tokens. Shareable via URL.",
       "category": "dev",
+      "tags": ["json web token", "auth", "bearer", "claims"],
       "created": "2026-01-29",
       "updated": "2026-01-29"
     },
@@ -53,6 +59,7 @@
       "name": "URL Decoder",
       "description": "Decode and deconstruct URLs into protocol, domain, path, query parameters, and more. Shareable via URL.",
       "category": "dev",
+      "tags": ["link", "parse", "query string", "params", "percent encoding"],
       "created": "2026-01-29",
       "updated": "2026-01-29"
     },
@@ -61,6 +68,7 @@
       "name": "Diagram Visualiser",
       "description": "Render Graphviz DOT diagrams live with export to SVG and PNG. Shareable via URL.",
       "category": "dev",
+      "tags": ["graphviz", "dot", "graph", "flowchart", "state machine", "svg"],
       "created": "2026-03-15",
       "updated": "2026-03-15"
     },
@@ -69,6 +77,7 @@
       "name": "Mermaid Diagram Visualiser",
       "description": "Render Mermaid diagrams live with export to SVG and PNG. Shareable via URL.",
       "category": "dev",
+      "tags": ["flowchart", "sequence", "gantt", "er diagram", "class diagram", "svg"],
       "created": "2026-03-15",
       "updated": "2026-03-15"
     },
@@ -77,6 +86,7 @@
       "name": "JSON to YAML",
       "description": "Convert JSON to YAML in block, flow, and quoted styles. Shareable via URL.",
       "category": "data",
+      "tags": ["convert", "json to yml"],
       "created": "2026-03-25",
       "updated": "2026-03-25"
     },
@@ -85,6 +95,7 @@
       "name": "YAML to JSON",
       "description": "Convert YAML to JSON with pretty or compact output. Shareable via URL.",
       "category": "data",
+      "tags": ["convert", "yml to json"],
       "created": "2026-03-25",
       "updated": "2026-03-25"
     },
@@ -93,6 +104,7 @@
       "name": "Base64 Encoder / Decoder",
       "description": "Encode text to Base64 or decode Base64 back to text. Shareable via URL.",
       "category": "data",
+      "tags": ["convert", "text", "b64", "btoa", "atob"],
       "created": "2026-03-31",
       "updated": "2026-03-31"
     },
@@ -101,6 +113,7 @@
       "name": "DNS Lookup",
       "description": "Look up DNS records (A, AAAA, MX, TXT, and more) via Cloudflare DNS-over-HTTPS. Shareable via URL.",
       "category": "networking",
+      "tags": ["network", "ip", "records", "mx", "txt", "cname", "nameserver", "reverse dns", "dig", "nslookup"],
       "created": "2026-06-28",
       "updated": "2026-06-28"
     },
@@ -109,6 +122,7 @@
       "name": "Color Picker",
       "description": "Pick colors visually, convert between hex, RGB, and HSL, and sample colors from your screen or an image. Shareable via URL.",
       "category": "image",
+      "tags": ["colour", "hex", "rgb", "hsl", "eyedropper", "image"],
       "created": "2026-07-01",
       "updated": "2026-08-09"
     },
@@ -117,6 +131,7 @@
       "name": "Timezone Comparison",
       "description": "Compare working hours across timezones to find a meeting slot. Shareable via URL.",
       "category": "misc",
+      "tags": ["meeting", "world clock", "utc", "gmt", "hours"],
       "created": "2026-07-01",
       "updated": "2026-08-29"
     },
@@ -125,6 +140,7 @@
       "name": "Media Metadata Viewer",
       "description": "Preview photos and videos and inspect file, media, EXIF, and container metadata. Shareable via URL.",
       "category": "image",
+      "tags": ["exif", "photo", "image", "video", "audio", "gps", "camera"],
       "created": "2026-08-30",
       "updated": "2026-08-30"
     },
@@ -133,6 +149,7 @@
       "name": "URL Cleaner",
       "description": "Strip click-tracking and UTM parameters from a URL, keeping everything else. Shareable via URL.",
       "category": "dev",
+      "tags": ["link", "tracking", "utm", "strip", "params", "gclid", "fbclid"],
       "created": "2026-08-30",
       "updated": "2026-08-30"
     },
@@ -141,6 +158,7 @@
       "name": "Domain Lookup (RDAP, formerly WHOIS)",
       "description": "Look up domain registration details (registrar, dates, status, nameservers, contacts) via RDAP, the successor to WHOIS. Shareable via URL.",
       "category": "networking",
+      "tags": ["network", "registrar", "owner", "expiry", "nameserver"],
       "created": "2026-12-05",
       "updated": "2026-12-24"
     }
