@@ -7,6 +7,7 @@ Instructions for AI agents (and humans) working on this repository. Read this wh
 A collection of single-file HTML tools hosted at tools.julianwyngaard.dev. Each tool is one `[slug].html` file at the repo root with inline JavaScript and tool-specific CSS. Shared look and feel comes from one stylesheet, `tools.css`, which every page links.
 
 - `tools.json` is the source of truth for the tool list and categories.
+- `scripts/index-search.js` is the homepage search; the build inlines it into `index.html`.
 - `index.html` and `colophon.html` are **generated** by `scripts/` and **committed**.
 - `tools.css` is the shared stylesheet; `STYLE.md` is the style guide; `docs/tool-template.html` is the skeleton every new tool starts from.
 - No npm dependencies, no tests, no linter. Verification is done in a browser.
@@ -35,10 +36,11 @@ npx serve . -l 3737     # Local server (port 3000 is usually taken); open http:/
    ## Created
    YYYY-MM-DD - Initial implementation
    ```
-4. **`tools.json`**: append an entry with `slug`, `name`, `description`, `category`, `created`, `updated`.
+4. **`tools.json`**: append an entry with `slug`, `name`, `description`, `category`, `tags`, `created`, `updated`.
    - `slug` matches the filename stem.
    - `description` is one sentence and ends with `Shareable via URL.`
    - `category` is one of `data`, `networking`, `image`, `dev`, `misc` (add a new key with `name` + `order` if none fit).
+   - `tags` power the homepage search, which matches names and tags but not descriptions. Add three to ten lowercase words or short phrases (letters, digits and single spaces) that someone would type to find the tool and that its name lacks: synonyms (`prettify`), formats (`exif`), jobs (`compare`). Reuse existing tags where they fit. The build fails if a tool has none.
    - `created` and `updated` are `YYYY-MM-DD` and **equal** on creation.
 5. `npm run build`.
 6. Verify in the browser at desktop width and 600px (see Verification).

@@ -5,120 +5,346 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>tools.julianwyngaard.dev</title>
     <link rel="stylesheet" href="tools.css">
+    <noscript><style>.finder { display: none; }</style></noscript>
 </head>
 <body>
     <h1>tools.julianwyngaard.dev</h1>
+    <p class="lede">Single-file HTML tools that run entirely in your browser.</p>
 
-    <p class="lede">A collection of single-file HTML tools. Each tool runs entirely in your browser with no server-side processing.</p>
+    <div class="finder" role="search">
+        <input type="search" id="q" aria-label="Search tools" placeholder="Search tools" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+        <div class="finder-hint" id="hint" aria-hidden="true"></div>
+    </div>
+    <div id="announce" class="visually-hidden" role="status" aria-live="polite"></div>
 
-    <p class="lede">They are utility and experimental low-stakes tools written predominantly by LLMs.</p>
+    <main>
+        <div id="results" hidden></div>
+        <div id="browse">
+        <section class="index-group">
+            <h2>Data &amp; Text</h2>
+            <ul class="index-list">
+            <li class="index-row" data-tags="pretty print,prettify,beautify,minify,validate,lint">
+                <a href="json-formatter.html">JSON Formatter</a>
+                <p>Format, validate, and minify JSON.</p>
+            </li>
+            <li class="index-row" data-tags="text,word count,length,letters">
+                <a href="word-character-counter.html">Word &amp; Character Counter</a>
+                <p>Count words and characters with multi-section support.</p>
+            </li>
+            <li class="index-row" data-tags="compare,difference,changes">
+                <a href="json-diff.html">JSON Diff Tool</a>
+                <p>Compare two JSON documents with Git-like diff visualization.</p>
+            </li>
+            <li class="index-row" data-tags="text,placeholder,dummy,filler">
+                <a href="lorem-ipsum-generator.html">Lorem Ipsum Generator</a>
+                <p>Generate placeholder text by words, characters, sentences, or paragraphs.</p>
+            </li>
+            <li class="index-row" data-tags="convert,json to yml">
+                <a href="json-to-yaml.html">JSON to YAML</a>
+                <p>Convert JSON to YAML in block, flow, and quoted styles.</p>
+            </li>
+            <li class="index-row" data-tags="convert,yml to json">
+                <a href="yaml-to-json.html">YAML to JSON</a>
+                <p>Convert YAML to JSON with pretty or compact output.</p>
+            </li>
+            <li class="index-row" data-tags="convert,text,b64,btoa,atob">
+                <a href="base64-encoder-decoder.html">Base64 Encoder / Decoder</a>
+                <p>Encode text to Base64 or decode Base64 back to text.</p>
+            </li>
+            </ul>
+        </section>
 
-    <p class="lede">The <a href="colophon.html">colophon</a> lists commit messages and transcripts for every tool.</p>
+        <section class="index-group">
+            <h2>Networking</h2>
+            <ul class="index-list">
+            <li class="index-row" data-tags="network,ip,cidr,netmask,vlsm">
+                <a href="subnet-calculator.html">Subnet Calculator</a>
+                <p>Visual subnet division and joining for IP address planning.</p>
+            </li>
+            <li class="index-row" data-tags="network,ip,records,mx,txt,cname,nameserver,reverse dns,dig,nslookup">
+                <a href="dns-lookup.html">DNS Lookup</a>
+                <p>Look up DNS records (A, AAAA, MX, TXT, and more) via Cloudflare DNS-over-HTTPS.</p>
+            </li>
+            <li class="index-row" data-tags="network,registrar,owner,expiry,nameserver">
+                <a href="domain-lookup.html">Domain Lookup (RDAP, formerly WHOIS)</a>
+                <p>Look up domain registration details (registrar, dates, status, nameservers, contacts) via RDAP, the successor to WHOIS.</p>
+            </li>
+            </ul>
+        </section>
 
-    <section>
-        <h2>Data &amp; Text</h2>
-        <ul class="tools-list">
-        <li>
-            <a href="json-formatter.html">JSON Formatter</a>
-            <p>Format, validate, and minify JSON. Shareable via URL.</p>
-        </li>
-        <li>
-            <a href="word-character-counter.html">Word &amp; Character Counter</a>
-            <p>Count words and characters with multi-section support. Shareable via URL.</p>
-        </li>
-        <li>
-            <a href="json-diff.html">JSON Diff Tool</a>
-            <p>Compare two JSON documents with Git-like diff visualization. Shareable via URL.</p>
-        </li>
-        <li>
-            <a href="lorem-ipsum-generator.html">Lorem Ipsum Generator</a>
-            <p>Generate placeholder text by words, characters, sentences, or paragraphs. Shareable via URL.</p>
-        </li>
-        <li>
-            <a href="json-to-yaml.html">JSON to YAML</a>
-            <p>Convert JSON to YAML in block, flow, and quoted styles. Shareable via URL.</p>
-        </li>
-        <li>
-            <a href="yaml-to-json.html">YAML to JSON</a>
-            <p>Convert YAML to JSON with pretty or compact output. Shareable via URL.</p>
-        </li>
-        <li>
-            <a href="base64-encoder-decoder.html">Base64 Encoder / Decoder</a>
-            <p>Encode text to Base64 or decode Base64 back to text. Shareable via URL.</p>
-        </li>
-        </ul>
-    </section>
+        <section class="index-group">
+            <h2>Image &amp; Media</h2>
+            <ul class="index-list">
+            <li class="index-row" data-tags="colour,hex,rgb,hsl,eyedropper,image">
+                <a href="color-picker.html">Color Picker</a>
+                <p>Pick colors visually, convert between hex, RGB, and HSL, and sample colors from your screen or an image.</p>
+            </li>
+            <li class="index-row" data-tags="exif,photo,image,video,audio,gps,camera">
+                <a href="media-metadata-viewer.html">Media Metadata Viewer</a>
+                <p>Preview photos and videos and inspect file, media, EXIF, and container metadata.</p>
+            </li>
+            </ul>
+        </section>
 
-    <section>
-        <h2>Networking</h2>
-        <ul class="tools-list">
-        <li>
-            <a href="subnet-calculator.html">Subnet Calculator</a>
-            <p>Visual subnet division and joining for IP address planning. Shareable via URL.</p>
-        </li>
-        <li>
-            <a href="dns-lookup.html">DNS Lookup</a>
-            <p>Look up DNS records (A, AAAA, MX, TXT, and more) via Cloudflare DNS-over-HTTPS. Shareable via URL.</p>
-        </li>
-        <li>
-            <a href="domain-lookup.html">Domain Lookup (RDAP, formerly WHOIS)</a>
-            <p>Look up domain registration details (registrar, dates, status, nameservers, contacts) via RDAP, the successor to WHOIS. Shareable via URL.</p>
-        </li>
-        </ul>
-    </section>
+        <section class="index-group">
+            <h2>Development</h2>
+            <ul class="index-list">
+            <li class="index-row" data-tags="json web token,auth,bearer,claims">
+                <a href="jwt-decoder.html">JWT Decoder</a>
+                <p>Decode and inspect JSON Web Tokens.</p>
+            </li>
+            <li class="index-row" data-tags="link,parse,query string,params,percent encoding">
+                <a href="url-decoder.html">URL Decoder</a>
+                <p>Decode and deconstruct URLs into protocol, domain, path, query parameters, and more.</p>
+            </li>
+            <li class="index-row" data-tags="graphviz,dot,graph,flowchart,state machine,svg">
+                <a href="diagram-visualiser.html">Diagram Visualiser</a>
+                <p>Render Graphviz DOT diagrams live with export to SVG and PNG.</p>
+            </li>
+            <li class="index-row" data-tags="flowchart,sequence,gantt,er diagram,class diagram,svg">
+                <a href="mermaid-diagram-visualiser.html">Mermaid Diagram Visualiser</a>
+                <p>Render Mermaid diagrams live with export to SVG and PNG.</p>
+            </li>
+            <li class="index-row" data-tags="link,tracking,utm,strip,params,gclid,fbclid">
+                <a href="url-cleaner.html">URL Cleaner</a>
+                <p>Strip click-tracking and UTM parameters from a URL, keeping everything else.</p>
+            </li>
+            </ul>
+        </section>
 
-    <section>
-        <h2>Image &amp; Media</h2>
-        <ul class="tools-list">
-        <li>
-            <a href="color-picker.html">Color Picker</a>
-            <p>Pick colors visually, convert between hex, RGB, and HSL, and sample colors from your screen or an image. Shareable via URL.</p>
-        </li>
-        <li>
-            <a href="media-metadata-viewer.html">Media Metadata Viewer</a>
-            <p>Preview photos and videos and inspect file, media, EXIF, and container metadata. Shareable via URL.</p>
-        </li>
-        </ul>
-    </section>
+        <section class="index-group">
+            <h2>Miscellaneous</h2>
+            <ul class="index-list">
+            <li class="index-row" data-tags="meeting,world clock,utc,gmt,hours">
+                <a href="timezone-comparison.html">Timezone Comparison</a>
+                <p>Compare working hours across timezones to find a meeting slot.</p>
+            </li>
+            </ul>
+        </section>
+        </div>
+    </main>
 
-    <section>
-        <h2>Development</h2>
-        <ul class="tools-list">
-        <li>
-            <a href="jwt-decoder.html">JWT Decoder</a>
-            <p>Decode and inspect JSON Web Tokens. Shareable via URL.</p>
-        </li>
-        <li>
-            <a href="url-decoder.html">URL Decoder</a>
-            <p>Decode and deconstruct URLs into protocol, domain, path, query parameters, and more. Shareable via URL.</p>
-        </li>
-        <li>
-            <a href="diagram-visualiser.html">Diagram Visualiser</a>
-            <p>Render Graphviz DOT diagrams live with export to SVG and PNG. Shareable via URL.</p>
-        </li>
-        <li>
-            <a href="mermaid-diagram-visualiser.html">Mermaid Diagram Visualiser</a>
-            <p>Render Mermaid diagrams live with export to SVG and PNG. Shareable via URL.</p>
-        </li>
-        <li>
-            <a href="url-cleaner.html">URL Cleaner</a>
-            <p>Strip click-tracking and UTM parameters from a URL, keeping everything else. Shareable via URL.</p>
-        </li>
-        </ul>
-    </section>
+    <p class="lede index-about">These are utility and experimental low-stakes tools written predominantly by LLMs. The <a href="colophon.html">colophon</a> lists commit messages and transcripts for every tool.</p>
 
-    <section>
-        <h2>Miscellaneous</h2>
-        <ul class="tools-list">
-        <li>
-            <a href="timezone-comparison.html">Timezone Comparison</a>
-            <p>Compare working hours across timezones to find a meeting slot. Shareable via URL.</p>
-        </li>
-        </ul>
-    </section>
     <footer>
         <a href="https://github.com/quietrobotnz/logitrade-html-tools">Source on GitHub</a> |
         <a href="colophon.html">Colophon</a>
     </footer>
+
+    <script>
+// ABOUTME: Search for the homepage: filters and ranks tools by name and tags as you type.
+// ABOUTME: build-index.js inlines this file into index.html; it reads the tools from the page's own list.
+
+const input = document.getElementById('q');
+const hintBox = document.getElementById('hint');
+const announce = document.getElementById('announce');
+const resultsBox = document.getElementById('results');
+const browse = document.getElementById('browse');
+
+const tools = [...browse.querySelectorAll('.index-row')].map(row => ({
+    name: row.querySelector('a').textContent,
+    href: row.querySelector('a').getAttribute('href'),
+    description: row.querySelector('p').textContent,
+    category: row.closest('section').querySelector('h2').textContent,
+    tags: row.dataset.tags.split(',')
+}));
+
+let results = [];
+let selected = 0;
+
+// ---- Matching ----
+
+const words = text => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+const squash = text => words(text).join('');
+
+// Every typed word must hit the name or a tag. Whole words beat word starts, and names beat tags.
+// Descriptions are left out on purpose: they match far too much.
+function scoreTool(tool, query) {
+    const tokens = words(query);
+    const whole = tokens.join('');
+    if (!whole) return null;
+
+    const nameWords = words(tool.name);
+    const viaTags = new Set();
+    let sum = 0;
+    let missed = false;
+
+    for (const token of tokens) {
+        const exactTag = tool.tags.find(tag => words(tag).includes(token));
+        const prefixTag = tool.tags.find(tag => words(tag).some(word => word.startsWith(token)));
+        if (nameWords.includes(token)) {
+            sum += 5;
+        } else if (exactTag) {
+            sum += 4;
+            viaTags.add(exactTag);
+        } else if (nameWords.some(word => word.startsWith(token))) {
+            sum += 3;
+        } else if (prefixTag) {
+            sum += 2;
+            viaTags.add(prefixTag);
+        } else if (token.length > 2 && squash(tool.name).includes(token)) {
+            sum += 1;
+        } else {
+            missed = true;
+        }
+    }
+
+    let score = missed ? 0 : sum / tokens.length;
+
+    // Compare without spaces too, so "time zone" finds Timezone and "yml to json" finds that exact tag.
+    const phraseTag = tool.tags.find(tag => squash(tag).startsWith(whole));
+    if (squash(tool.name).startsWith(whole) && (whole.length > 2 || !score)) {
+        score = 6;
+        viaTags.clear();
+    } else if (tokens.length > 1 && phraseTag) {
+        score = Math.max(score, 5.5);
+        viaTags.clear();
+        viaTags.add(phraseTag);
+    }
+
+    return score ? { tool, score, viaTags: [...viaTags] } : null;
+}
+
+function search(query) {
+    return tools
+        .map(tool => scoreTool(tool, query))
+        .filter(Boolean)
+        .sort((a, b) => b.score - a.score);
+}
+
+// ---- Rendering ----
+
+function element(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
+}
+
+// Append the name to the link with the typed words wrapped in <mark>.
+function appendMarkedName(link, name, tokens) {
+    const lower = name.toLowerCase();
+    const marked = new Array(name.length).fill(false);
+    for (const token of tokens) {
+        const wordStart = lower.search(new RegExp('\\b' + token));
+        const at = wordStart >= 0 ? wordStart : token.length > 2 ? lower.indexOf(token) : -1;
+        if (at >= 0) marked.fill(true, at, at + token.length);
+    }
+    for (let i = 0; i < name.length;) {
+        let end = i + 1;
+        while (end < name.length && marked[end] === marked[i]) end++;
+        const text = name.slice(i, end);
+        link.append(marked[i] ? element('mark', '', text) : text);
+        i = end;
+    }
+}
+
+function resultRow({ tool, viaTags }, tokens) {
+    const row = element('li', 'index-row');
+    const link = element('a');
+    link.href = tool.href;
+    appendMarkedName(link, tool.name, tokens);
+    const description = element('p');
+    description.append(...viaTags.map(tag => element('span', 'badge', tag)), tool.description);
+    row.append(element('span', 'index-cat', tool.category), link, description);
+    return row;
+}
+
+function showHint() {
+    const hit = results[selected];
+    if (hit) {
+        hintBox.replaceChildren(element('kbd', '', 'Enter'), 'opens', element('b', '', hit.tool.name));
+    } else if (!input.value && document.activeElement !== input) {
+        hintBox.replaceChildren('Press', element('kbd', '', '/'), 'to search');
+    } else {
+        hintBox.replaceChildren();
+    }
+}
+
+function select(index) {
+    selected = index;
+    resultsBox.querySelectorAll('.index-row').forEach((row, i) => {
+        row.classList.toggle('selected', i === index);
+        if (i === index) row.scrollIntoView({ block: 'nearest' });
+    });
+    showHint();
+}
+
+function render() {
+    const query = input.value.trim();
+    results = search(query);
+    browse.hidden = Boolean(query);
+    resultsBox.hidden = !query;
+    resultsBox.replaceChildren();
+
+    if (!query) {
+        announce.textContent = '';
+        showHint();
+    } else if (results.length) {
+        const list = element('ul', 'index-list index-results');
+        list.append(...results.map(result => resultRow(result, words(query))));
+        resultsBox.append(list);
+        announce.textContent = `${results.length} ${results.length === 1 ? 'tool' : 'tools'}. Enter opens ${results[0].tool.name}.`;
+        select(0);
+    } else {
+        const empty = element('div', 'index-results index-empty');
+        const showAll = element('button', '', `Show all ${tools.length} tools`);
+        showAll.addEventListener('click', clearSearch);
+        empty.append(element('p', '', `No tool matches “${query}”. Try a shorter word, or go back to the full list.`), showAll);
+        resultsBox.append(empty);
+        announce.textContent = 'No matching tools';
+        showHint();
+    }
+}
+
+// ---- Events ----
+
+function update() {
+    render();
+    const query = input.value.trim();
+    history.replaceState({}, '', location.pathname + (query ? '?' + new URLSearchParams({ q: query }) : ''));
+}
+
+function clearSearch() {
+    input.value = '';
+    input.focus();
+    update();
+}
+
+input.addEventListener('input', update);
+input.addEventListener('focus', showHint);
+input.addEventListener('blur', showHint);
+
+input.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'Escape' && input.value) {
+        e.preventDefault();
+        clearSearch();
+    } else if (!results.length) {
+        return;
+    } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        select((selected + 1) % results.length);
+    } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        select((selected - 1 + results.length) % results.length);
+    } else if (e.key === 'Enter') {
+        e.preventDefault();
+        location.href = results[selected].tool.href;
+    }
+});
+
+document.addEventListener('keydown', e => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target === input) return;
+    e.preventDefault();
+    input.focus();
+    input.select();
+});
+
+input.value = new URLSearchParams(location.search).get('q') || '';
+// On a phone, focusing would open the keyboard over the list.
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) input.focus({ preventScroll: true });
+render();
+    </script>
 </body>
 </html>

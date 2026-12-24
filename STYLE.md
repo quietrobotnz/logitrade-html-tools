@@ -148,6 +148,9 @@ than the page in `.scroll-x`.
 </table>
 ```
 
+**Homepage only** — `.finder` (search box) and `.index-group` / `.index-row` (the tool list) live in
+`tools.css` but belong to `index.html`. Don't use them in tools.
+
 ## Do
 
 - Consume tokens: `var(--line)`, `var(--radius)`, `var(--mono)`.
