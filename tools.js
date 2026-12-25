@@ -149,6 +149,8 @@
     });
 
     // ---- Status ----------------------------------------------------------
+    const COPY_FAILED = 'Copy failed — select and copy manually';
+    const TOO_LONG = 'URL too long to share';
     let statusTimer = null;
 
     function showStatus(message, type = 'info') {
@@ -160,9 +162,14 @@
         if (message && type !== 'error') statusTimer = setTimeout(() => showStatus(''), 3000);
     }
 
+    // A failed Copy or Share is about the work as it was, so it goes once the work changes.
+    function clearStaleError() {
+        if ([COPY_FAILED, TOO_LONG].includes(document.getElementById('status').textContent)) showStatus('');
+    }
+
     // ---- Clipboard -------------------------------------------------------
     async function copyText(text, done = 'Copied to clipboard',
-        failed = ['Copy failed — select and copy manually', 'error']) {
+        failed = [COPY_FAILED, 'error']) {
         if (!text) {
             showStatus('Nothing to copy');
             return;
@@ -191,7 +198,9 @@
             validate = state => state, // saved state => state, or null to ignore it
             fromLegacy = () => null, // string saved before this script => state, or null
             maxUrlLength = MAX_URL_LENGTH,
-            liveUrl = true          // false keeps secrets out of the address bar until Share
+            liveUrl = true,         // false keeps secrets out of the address bar until Share
+            save: remember = true,  // false keeps secrets out of localStorage, and deletes any saved before
+            shareWarning = ''       // added to the message after Share
         } = options;
         const key = slug + '-state';
         let timer = null;
@@ -201,7 +210,8 @@
             for (const [name, value] of Object.entries(toParams(state))) {
                 if (value !== '' && value !== null && value !== undefined) params.set(name, value);
             }
-            return params.toString();
+            // Commas are safe in a query, and links with lists read better with them.
+            return params.toString().replace(/%2C/g, ',');
         }
 
         function setURL(qs) {
@@ -212,8 +222,11 @@
             clearTimeout(timer);
             timer = null;
             const state = getState();
-            writeStorage(key, JSON.stringify({ v: 2, state }));
-            if (!liveUrl) return;
+            if (remember) writeStorage(key, JSON.stringify({ v: 2, state }));
+            if (!liveUrl) {
+                setURL(''); // a link shared earlier holds a secret the user has since changed
+                return;
+            }
             // Past the limit, a clean address is better than one holding older work.
             const qs = query(state);
             setURL(qs.length <= maxUrlLength ? qs : '');
@@ -221,6 +234,7 @@
 
         // Call after every change the user makes.
         function changed() {
+            clearStaleError();
             clearTimeout(timer);
             timer = setTimeout(save, SAVE_DELAY);
         }
@@ -236,18 +250,20 @@
         }
 
         async function share() {
+            if (timer !== null) save(); // or it would run later and undo setURL
             const qs = query(getState());
             if (!qs) {
                 showStatus('Nothing to share');
                 return;
             }
             if (qs.length > maxUrlLength) {
-                showStatus('URL too long to share', 'error');
+                showStatus(TOO_LONG, 'error');
                 return;
             }
             setURL(qs);
             await copyText(location.origin + location.pathname + '?' + qs, 'URL copied to clipboard',
                 ['URL updated — copy from address bar', 'info']);
+            if (shareWarning) showStatus(document.getElementById('status').textContent + '. ' + shareWarning, 'warning');
         }
 
         function clear() {
@@ -258,6 +274,8 @@
             setURL('');
             showStatus('Cleared', 'success');
         }
+
+        if (!remember) removeStorage(key);
 
         // Precedence: URL, then saved work, then the sample.
         const fromURL = fromParams(new URLSearchParams(location.search));

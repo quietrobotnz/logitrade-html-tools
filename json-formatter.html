@@ -4,119 +4,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JSON Formatter - tools.julianwyngaard.dev</title>
+    <link rel="stylesheet" href="tools.css">
+    <script src="tools.js"></script>
     <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 1rem;
-            line-height: 1.6;
-            color: #333;
-        }
-        h1 {
-            margin-bottom: 0.5rem;
-        }
-        .back-link {
-            display: inline-block;
-            margin-bottom: 1rem;
-            color: #0066cc;
-            text-decoration: none;
-        }
-        .back-link:hover {
-            text-decoration: underline;
-        }
-        .buttons {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-        }
-        button {
-            padding: 0.5rem 1rem;
-            font-size: 1rem;
-            cursor: pointer;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            background: #f5f5f5;
-        }
-        button:hover {
-            background: #e5e5e5;
-        }
-        button.primary {
-            background: #0066cc;
-            color: white;
-            border-color: #0066cc;
-        }
-        button.primary:hover {
-            background: #0055aa;
-        }
-        textarea {
-            width: 100%;
-            height: 400px;
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-            font-size: 14px;
-            padding: 1rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            resize: vertical;
-        }
-        textarea:focus {
-            outline: none;
-            border-color: #0066cc;
-        }
-        .status {
-            margin-top: 0.5rem;
-            padding: 0.5rem;
-            border-radius: 4px;
-            font-size: 0.9rem;
-        }
-        .status.success {
-            background: #d4edda;
-            color: #155724;
-        }
-        .status.error {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        .status.info {
-            background: #e7f3ff;
-            color: #004085;
-        }
-        .status:empty {
-            display: none;
-        }
-        footer {
-            margin-top: 2rem;
-            padding-top: 1rem;
-            border-top: 1px solid #eee;
-            color: #666;
-            font-size: 0.9rem;
+        .json-formatter textarea { height: 32rem; }
+
+        @media (max-width: 640px) {
+            .json-formatter textarea { height: 24rem; }
+            /* Keeps the four buttons on one row. */
+            .json-formatter button { padding-inline: 0.55rem; }
         }
     </style>
 </head>
 <body>
-    <a href="index.html" class="back-link">&larr; All Tools</a>
+    <site-header></site-header>
     <h1>JSON Formatter</h1>
-    <p>Paste JSON below to format, validate, or minify it.</p>
+    <p class="lede">Paste JSON to check it, format it or put it on one line.</p>
 
-    <div class="buttons">
-        <button class="primary" onclick="formatJSON()">Format</button>
-        <button onclick="minifyJSON()">Minify</button>
-        <button onclick="copyToClipboard()">Copy</button>
-        <button onclick="clearJSON()">Clear</button>
-        <button onclick="shareURL()">Share URL</button>
+    <div class="json-formatter buttons">
+        <button id="format" class="primary">Format</button>
+        <button id="minify">Minify</button>
+        <span class="spacer"></span>
+        <button id="share">Share URL</button>
+        <button id="clear">Clear</button>
     </div>
 
-    <textarea id="json-input" placeholder="Paste your JSON here...">{
-  "example": "Paste your JSON here",
-  "nested": {
-    "value": 123,
-    "list": [1, 2, 3]
-  }
-}</textarea>
+    <main class="json-formatter card">
+        <div class="card-header">
+            <label for="json-input">JSON</label>
+            <span class="spacer"></span>
+            <button id="copy" class="small">Copy</button>
+        </div>
+        <textarea id="json-input" spellcheck="false" placeholder="Paste JSON here"></textarea>
+    </main>
 
-    <div id="status" class="status"></div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
 
     <footer>
         <a href="index.html">tools.julianwyngaard.dev</a> |
@@ -124,109 +46,49 @@
     </footer>
 
     <script>
-        const textarea = document.getElementById('json-input');
-        const status = document.getElementById('status');
+        // ABOUTME: JSON formatter, minifier and validator that rewrites the text in place.
+        // ABOUTME: Uses the browser's own JSON parser; tools.js handles sharing, saving and the header.
 
-        // Load JSON from URL parameter on page load
-        function loadFromURL() {
-            const params = new URLSearchParams(window.location.search);
-            const jsonParam = params.get('json');
-            if (jsonParam) {
-                try {
-                    textarea.value = decodeURIComponent(jsonParam);
-                    showStatus('Loaded JSON from URL', 'info');
-                } catch (e) {
-                    showStatus('Failed to load JSON from URL', 'error');
-                }
-            }
-        }
+        const { createTool, showStatus, copyText } = Tools;
 
-        function showStatus(message, type) {
-            status.textContent = message;
-            status.className = 'status ' + type;
-            if (type === 'success' || type === 'info') {
-                setTimeout(() => {
-                    status.textContent = '';
-                    status.className = 'status';
-                }, 3000);
-            }
-        }
+        const SAMPLE = `{
+  "example": "Paste your JSON here",
+  "nested": {
+    "value": 123,
+    "list": [1, 2, 3]
+  }
+}`;
 
-        function formatJSON() {
+        const input = document.getElementById('json-input');
+
+        const tool = createTool({
+            slug: 'json-formatter',
+            sample: { json: SAMPLE },
+            empty: { json: '' },
+            getState: () => ({ json: input.value }),
+            setState: state => { input.value = state.json; },
+            toParams: state => state.json.trim() ? { json: state.json } : {},
+            fromParams: params => params.get('json') ? { json: params.get('json') } : null,
+            validate: state => typeof state.json === 'string' ? { json: state.json } : null
+        });
+
+        function rewrite(indent, done) {
             try {
-                const parsed = JSON.parse(textarea.value);
-                textarea.value = JSON.stringify(parsed, null, 2);
-                showStatus('JSON formatted successfully', 'success');
+                input.value = JSON.stringify(JSON.parse(input.value), null, indent);
+                showStatus(done, 'success');
+                tool.changed();
             } catch (e) {
                 showStatus('Invalid JSON: ' + e.message, 'error');
             }
         }
 
-        function minifyJSON() {
-            try {
-                const parsed = JSON.parse(textarea.value);
-                textarea.value = JSON.stringify(parsed);
-                showStatus('JSON minified successfully', 'success');
-            } catch (e) {
-                showStatus('Invalid JSON: ' + e.message, 'error');
-            }
-        }
-
-        function copyToClipboard() {
-            textarea.select();
-            navigator.clipboard.writeText(textarea.value).then(() => {
-                showStatus('Copied to clipboard', 'success');
-            }).catch(() => {
-                // Fallback for older browsers
-                document.execCommand('copy');
-                showStatus('Copied to clipboard', 'success');
-            });
-        }
-
-        function clearJSON() {
-            textarea.value = '';
-            status.textContent = '';
-            status.className = 'status';
-            // Clear URL parameter
-            window.history.replaceState({}, '', window.location.pathname);
-        }
-
-        function shareURL() {
-            const json = textarea.value.trim();
-            if (!json) {
-                showStatus('Nothing to share', 'error');
-                return;
-            }
-
-            // Validate JSON first
-            try {
-                JSON.parse(json);
-            } catch (e) {
-                showStatus('Cannot share invalid JSON: ' + e.message, 'error');
-                return;
-            }
-
-            const encoded = encodeURIComponent(json);
-
-            // Check URL length (browsers typically support ~2000 chars)
-            const maxLength = 1500;
-            if (encoded.length > maxLength) {
-                showStatus('JSON too large to share via URL (' + encoded.length + ' chars, max ' + maxLength + ')', 'error');
-                return;
-            }
-
-            const url = window.location.origin + window.location.pathname + '?json=' + encoded;
-            window.history.replaceState({}, '', '?json=' + encoded);
-
-            navigator.clipboard.writeText(url).then(() => {
-                showStatus('URL copied to clipboard', 'success');
-            }).catch(() => {
-                showStatus('URL updated - copy from address bar', 'info');
-            });
-        }
-
-        // Initialize
-        loadFromURL();
+        input.addEventListener('input', () => {
+            showStatus('');
+            tool.changed();
+        });
+        document.getElementById('format').addEventListener('click', () => rewrite(2, 'JSON formatted'));
+        document.getElementById('minify').addEventListener('click', () => rewrite(0, 'JSON minified'));
+        document.getElementById('copy').addEventListener('click', () => copyText(input.value));
     </script>
 </body>
 </html>

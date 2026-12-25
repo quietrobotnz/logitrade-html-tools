@@ -1,29 +1,42 @@
 # JWT Decoder
 
-Decode and inspect JSON Web Tokens (JWT) directly in the browser. No server-side processing — everything runs client-side.
+Decode and inspect JSON Web Tokens (JWT) in the browser, without sending or saving them.
 
 ## Features
 
-- Real-time decoding as you type or paste
-- Three view modes: JSON, Decoded (human-readable), and Encoded (raw segments)
-- Recognizes standard claims (sub, iss, exp, iat, etc.) with descriptions
-- Timestamps rendered as readable dates
-- Shareable URLs with the JWT embedded
-- Remembers your last JWT via localStorage
+- Decodes as you type or paste, and says why when a token is not valid
+- Three views: JSON, Decoded (each claim explained) and Encoded (the raw parts)
+- Explains standard claims (`sub`, `iss`, `exp`, `iat` and others)
+- Shows times as UTC dates, with the original number beside them
+- Copy buttons for the header, the payload and each raw part
+- Never saves tokens, and puts one in the address bar only when you press Share URL. Editing the token takes it out again
 
-## How to Use
+## Usage
 
-1. Paste a JWT into the input field
-2. The tool instantly decodes it and shows a Valid/Invalid badge
-3. Switch between tabs to view the token different ways:
-   - **JSON** — Pretty-printed header and payload
-   - **Decoded** — Claims table with human-readable labels and formatted timestamps
-   - **Encoded** — The three raw base64url segments (header, payload, signature)
-4. Click **Share URL** to copy a link with the JWT embedded
+1. Paste a JWT into the Token box
+2. Read the Valid JWT or Invalid JWT label. Valid means the token could be read, not that its signature is good
+3. Pick a view:
+   - **JSON**: header and payload, indented
+   - **Decoded**: a table of claims with plain names and dates
+   - **Encoded**: the three raw base64url parts
+4. Share URL copies a link that contains the token. Only send it to people you trust with the token
 
-## Technical Details
+## URL Parameters
 
-- Handles base64url encoding (RFC 7515) with proper padding
-- UTF-8 safe decoding for international characters in claims
-- XSS-safe rendering using textContent (never innerHTML for user data)
-- Validates three-part structure and JSON parseability of header and payload
+- `?jwt=<token>` - Opens the page with this token
+
+## Technical Notes
+
+- The signature is not checked. Checking it needs the issuer's key
+- Everything runs in the browser; no data is sent anywhere
+- Tokens are credentials, so the tool does not use `localStorage`. It deletes a token saved by an older version
+- Links are limited to 1,500 characters. Longer links made earlier still open
+- Decodes base64url (RFC 7515) as UTF-8, and requires the header and payload to be JSON objects
+
+## Created
+
+2026-01-29 - Initial implementation
+
+## Updated
+
+2026-12-25 - Moved to the shared themes and script. Tokens are no longer saved in the browser, Share warns that the link contains the token, each part has a Copy button, and the page says that the signature is not checked.

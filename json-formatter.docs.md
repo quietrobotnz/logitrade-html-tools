@@ -7,8 +7,9 @@ A browser-based tool for formatting, validating, and minifying JSON data.
 - **Format**: Pretty-print JSON with 2-space indentation
 - **Minify**: Compress JSON to a single line
 - **Validate**: Check JSON syntax and display clear error messages
-- **Share**: Generate shareable URLs with JSON embedded (up to 1500 chars)
+- **Share**: The URL follows your work and can be bookmarked or shared (up to 1500 chars)
 - **Copy**: One-click copy to clipboard
+- **Persistence**: Your JSON is saved to localStorage between sessions
 
 ## Usage
 
@@ -18,7 +19,7 @@ A browser-based tool for formatting, validating, and minifying JSON data.
 
 ## URL Parameters
 
-- `?json=<encoded-json>` - Pre-populate the editor with URL-encoded JSON
+- `?json=<encoded-json>` - Pre-populate the editor with URL-encoded JSON; invalid JSON is kept as it is
 
 ## Technical Notes
 
@@ -29,3 +30,7 @@ A browser-based tool for formatting, validating, and minifying JSON data.
 ## Created
 
 2026-01-18 - Initial implementation with format, minify, copy, clear, and share functionality.
+
+## Updated
+
+2026-12-25 - Moved to the shared themes and script. Your work is saved, the URL follows it, links containing `%` open, invalid JSON can be shared, errors stay until you fix them, and Copy no longer claims success when it fails.

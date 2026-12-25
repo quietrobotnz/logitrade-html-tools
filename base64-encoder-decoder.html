@@ -4,188 +4,48 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Base64 Encoder / Decoder - tools.julianwyngaard.dev</title>
+    <link rel="stylesheet" href="tools.css">
+    <script src="tools.js"></script>
     <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 1rem;
-            line-height: 1.6;
-            color: #333;
-        }
-        h1 {
-            margin-bottom: 0.5rem;
-        }
-        .back-link {
-            display: inline-block;
-            margin-bottom: 1rem;
-            color: #0066cc;
-            text-decoration: none;
-        }
-        .back-link:hover {
-            text-decoration: underline;
-        }
-        button {
-            padding: 0.5rem 1rem;
-            font-size: 1rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            background: #f5f5f5;
-            cursor: pointer;
-        }
-        button:hover {
-            background: #e5e5e5;
-        }
-        button.primary {
-            background: #0066cc;
-            color: white;
-            border-color: #0066cc;
-        }
-        button.primary:hover {
-            background: #0055aa;
-        }
-        .buttons {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-            align-items: center;
-        }
-        .mode-toggle {
-            display: flex;
-            gap: 0;
-            margin-bottom: 1rem;
-        }
-        .mode-toggle button {
-            border-radius: 0;
-            flex: 1;
-        }
-        .mode-toggle button:first-child {
-            border-radius: 4px 0 0 4px;
-        }
-        .mode-toggle button:last-child {
-            border-radius: 0 4px 4px 0;
-        }
-        .mode-toggle button.active {
-            background: #0066cc;
-            color: white;
-            border-color: #0066cc;
-        }
-        .editor-layout {
-            display: flex;
-            gap: 1.5rem;
-            min-height: 400px;
-        }
-        .pane {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            min-width: 200px;
-        }
-        .pane-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.25rem;
-        }
-        .pane-header label {
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: #555;
-        }
-        .pane-header button {
-            padding: 0.25rem 0.5rem;
-            font-size: 0.8rem;
-        }
-        textarea {
-            width: 100%;
-            flex: 1;
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-            font-size: 14px;
-            padding: 1rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            resize: vertical;
-            min-height: 300px;
-        }
-        textarea:focus {
-            outline: none;
-            border-color: #0066cc;
-        }
-        .status {
-            margin-top: 0.5rem;
-            padding: 0.5rem;
-            border-radius: 4px;
-            font-size: 0.9rem;
-        }
-        .status.success {
-            background: #d4edda;
-            color: #155724;
-        }
-        .status.error {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        .status.info {
-            background: #e7f3ff;
-            color: #004085;
-        }
-        .status:empty {
-            display: none;
-        }
-        footer {
-            margin-top: 2rem;
-            padding-top: 1rem;
-            border-top: 1px solid #eee;
-            color: #666;
-            font-size: 0.9rem;
-        }
-        @media (max-width: 768px) {
-            .editor-layout {
-                flex-direction: column;
-                min-height: auto;
-            }
-            textarea {
-                min-height: 200px;
-            }
+        .base64 textarea { height: 22rem; }
+
+        @media (max-width: 640px) {
+            .base64 textarea { height: 12rem; }
         }
     </style>
 </head>
 <body>
-    <a href="index.html" class="back-link">&larr; All Tools</a>
+    <site-header></site-header>
     <h1>Base64 Encoder / Decoder</h1>
-    <p>Encode text to Base64 or decode Base64 back to text.</p>
-
-    <div class="mode-toggle">
-        <button id="btn-encode" class="active" onclick="setMode('encode')">Encode</button>
-        <button id="btn-decode" onclick="setMode('decode')">Decode</button>
-    </div>
+    <p class="lede">Pick a direction and type or paste. The result updates as you type.</p>
 
     <div class="buttons">
-        <button class="primary" onclick="convert()">Convert</button>
-        <button onclick="clearAll()">Clear</button>
-        <button onclick="shareURL()">Share URL</button>
+        <div class="segmented" role="group" aria-label="Direction">
+            <button id="btn-encode">Encode</button>
+            <button id="btn-decode">Decode</button>
+        </div>
+        <button id="convert" class="primary">Convert</button>
+        <span class="spacer"></span>
+        <button id="share">Share URL</button>
+        <button id="clear">Clear</button>
     </div>
 
-    <div class="editor-layout">
-        <div class="pane">
-            <div class="pane-header">
-                <label id="input-label">Text Input</label>
+    <main class="base64 panes">
+        <section class="card">
+            <div class="card-header"><label id="input-label" for="input"></label></div>
+            <textarea id="input" spellcheck="false"></textarea>
+        </section>
+        <section class="card">
+            <div class="card-header">
+                <label id="output-label" for="output"></label>
+                <span class="spacer"></span>
+                <button id="copy" class="small">Copy</button>
             </div>
-            <textarea id="input" placeholder="Enter text to encode..."></textarea>
-        </div>
+            <textarea id="output" readonly spellcheck="false"></textarea>
+        </section>
+    </main>
 
-        <div class="pane">
-            <div class="pane-header">
-                <label id="output-label">Base64 Output</label>
-                <button onclick="copyOutput()">Copy</button>
-            </div>
-            <textarea id="output" readonly></textarea>
-        </div>
-    </div>
-
-    <div id="status" class="status"></div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
 
     <footer>
         <a href="index.html">tools.julianwyngaard.dev</a> |
@@ -193,229 +53,123 @@
     </footer>
 
     <script>
-        // ABOUTME: Base64 encoder/decoder with live conversion and mode toggle
-        // ABOUTME: Uses localStorage persistence, URL sharing, and encode/decode modes
+        // ABOUTME: Base64 encoder and decoder for UTF-8 text, with a separate input for each direction.
+        // ABOUTME: Converts as you type; tools.js handles sharing, saving and the header.
 
-        const STORAGE_KEY = 'base64-encoder-decoder-state';
-        const inputEl = document.getElementById('input');
-        const outputEl = document.getElementById('output');
-        const statusEl = document.getElementById('status');
-        const inputLabel = document.getElementById('input-label');
-        const outputLabel = document.getElementById('output-label');
-        const btnEncode = document.getElementById('btn-encode');
-        const btnDecode = document.getElementById('btn-decode');
+        const { createTool, showStatus, copyText } = Tools;
 
+        const MODES = {
+            encode: { convert: encode, from: 'Text Input', to: 'Base64 Output', hint: 'Type or paste text here' },
+            decode: { convert: decode, from: 'Base64 Input', to: 'Decoded Text', hint: 'Paste Base64 here' }
+        };
+
+        const input = document.getElementById('input');
+        const output = document.getElementById('output');
         let mode = 'encode';
-        let debounceTimer = null;
-        const inputs = { encode: '', decode: '' };
+        let inputs = { encode: '', decode: '' };
 
-        function showStatus(message, type) {
-            statusEl.textContent = message;
-            statusEl.className = 'status ' + type;
-            if (type === 'success' || type === 'info') {
-                setTimeout(() => {
-                    statusEl.textContent = '';
-                    statusEl.className = 'status';
-                }, 3000);
-            }
+        function encode(text) {
+            // TextEncoder would quietly replace half an emoji with another character.
+            if (/\p{Surrogate}/u.test(text)) throw new Error('Encoding error: the text contains half of an emoji or symbol');
+            return btoa(Array.from(new TextEncoder().encode(text), byte => String.fromCharCode(byte)).join(''));
         }
 
-        function setMode(newMode) {
-            if (mode === newMode) return;
-
-            // Save current input to the old mode's slot
-            inputs[mode] = inputEl.value;
-
-            // If the new mode's slot is empty, auto-populate from current output
-            if (!inputs[newMode] && outputEl.value) {
-                inputs[newMode] = outputEl.value;
+        function decode(base64) {
+            let binary;
+            try {
+                binary = atob(base64);
+            } catch (e) {
+                throw new Error('Invalid Base64: a character is missing or does not belong');
             }
-
-            mode = newMode;
-            btnEncode.className = mode === 'encode' ? 'active' : '';
-            btnDecode.className = mode === 'decode' ? 'active' : '';
-
-            if (mode === 'encode') {
-                inputLabel.textContent = 'Text Input';
-                outputLabel.textContent = 'Base64 Output';
-                inputEl.placeholder = 'Enter text to encode...';
-            } else {
-                inputLabel.textContent = 'Base64 Input';
-                outputLabel.textContent = 'Decoded Text';
-                inputEl.placeholder = 'Enter Base64 to decode...';
+            try {
+                const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+                return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+            } catch (e) {
+                throw new Error('Invalid Base64: it holds binary data, not text');
             }
-
-            // Restore the new mode's saved input
-            inputEl.value = inputs[mode];
-
-            convert();
-            saveToStorage();
         }
 
         function convert() {
-            const value = inputEl.value;
-            statusEl.textContent = '';
-            statusEl.className = 'status';
-
-            if (!value.trim()) {
-                outputEl.value = '';
-                return;
-            }
-
-            if (mode === 'encode') {
-                try {
-                    outputEl.value = btoa(unescape(encodeURIComponent(value)));
-                } catch (e) {
-                    outputEl.value = '';
-                    showStatus('Encoding error: ' + e.message, 'error');
-                }
-            } else {
-                try {
-                    outputEl.value = decodeURIComponent(escape(atob(value.trim())));
-                } catch (e) {
-                    outputEl.value = '';
-                    showStatus('Invalid Base64: ' + e.message, 'error');
-                }
-            }
-        }
-
-        function debouncedConvert() {
-            clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(convert, 150);
-        }
-
-        function copyOutput() {
-            if (!outputEl.value) {
-                showStatus('Nothing to copy', 'error');
-                return;
-            }
-            navigator.clipboard.writeText(outputEl.value).then(() => {
-                showStatus('Copied to clipboard', 'success');
-            }).catch(() => {
-                outputEl.select();
-                document.execCommand('copy');
-                showStatus('Copied to clipboard', 'success');
-            });
-        }
-
-        function clearAll() {
-            inputEl.value = '';
-            outputEl.value = '';
-            inputs.encode = '';
-            inputs.decode = '';
-            statusEl.textContent = '';
-            statusEl.className = 'status';
-            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-            window.history.replaceState({}, '', window.location.pathname);
-        }
-
-        function shareURL() {
-            const value = inputEl.value.trim();
-            if (!value) {
-                showStatus('Nothing to share', 'error');
-                return;
-            }
-            const params = new URLSearchParams();
-            params.set('mode', mode);
-            params.set('input', value);
-            const qs = params.toString();
-            if (qs.length > 1500) {
-                showStatus('Input too large to share via URL (' + qs.length + ' chars, max 1500)', 'error');
-                return;
-            }
-            const url = window.location.origin + window.location.pathname + '?' + qs;
-            window.history.replaceState({}, '', '?' + qs);
-            navigator.clipboard.writeText(url).then(() => {
-                showStatus('URL copied to clipboard', 'success');
-            }).catch(() => {
-                showStatus('URL updated - copy from address bar', 'info');
-            });
-        }
-
-        function saveToStorage() {
-            // Keep inputs object in sync with current textarea
-            inputs[mode] = inputEl.value;
+            output.value = '';
+            showStatus('');
+            if (!input.value.trim()) return;
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    mode: mode,
-                    encodeInput: inputs.encode,
-                    decodeInput: inputs.decode
-                }));
+                output.value = MODES[mode].convert(input.value);
             } catch (e) {
-                console.warn('Failed to save to localStorage:', e);
+                showStatus(e.message, 'error');
             }
         }
 
-        function loadFromStorage() {
-            try {
-                const stored = localStorage.getItem(STORAGE_KEY);
-                if (stored) {
-                    const state = JSON.parse(stored);
-                    // Support legacy format
-                    if (state.encodeInput != null) inputs.encode = state.encodeInput;
-                    if (state.decodeInput != null) inputs.decode = state.decodeInput;
-                    if (state.input && !state.encodeInput && !state.decodeInput) {
-                        inputs[state.mode || 'encode'] = state.input;
-                    }
-                    const savedMode = state.mode || 'encode';
-                    mode = savedMode;
-                    btnEncode.className = mode === 'encode' ? 'active' : '';
-                    btnDecode.className = mode === 'decode' ? 'active' : '';
-                    if (mode === 'encode') {
-                        inputLabel.textContent = 'Text Input';
-                        outputLabel.textContent = 'Base64 Output';
-                        inputEl.placeholder = 'Enter text to encode...';
-                    } else {
-                        inputLabel.textContent = 'Base64 Input';
-                        outputLabel.textContent = 'Decoded Text';
-                        inputEl.placeholder = 'Enter Base64 to decode...';
-                    }
-                    inputEl.value = inputs[mode];
-                    return true;
-                }
-            } catch (e) {
-                console.warn('Failed to load from localStorage:', e);
+        function show(newMode) {
+            mode = newMode;
+            for (const name of Object.keys(MODES)) {
+                const button = document.getElementById('btn-' + name);
+                button.classList.toggle('active', name === mode);
+                button.setAttribute('aria-pressed', name === mode);
             }
-            return false;
-        }
-
-        function init() {
-            const params = new URLSearchParams(window.location.search);
-            const urlMode = params.get('mode');
-            const urlInput = params.get('input');
-
-            if (urlInput) {
-                const targetMode = urlMode === 'decode' ? 'decode' : 'encode';
-                inputs[targetMode] = urlInput;
-                mode = targetMode;
-                btnEncode.className = mode === 'encode' ? 'active' : '';
-                btnDecode.className = mode === 'decode' ? 'active' : '';
-                if (mode === 'encode') {
-                    inputLabel.textContent = 'Text Input';
-                    outputLabel.textContent = 'Base64 Output';
-                    inputEl.placeholder = 'Enter text to encode...';
-                } else {
-                    inputLabel.textContent = 'Base64 Input';
-                    outputLabel.textContent = 'Decoded Text';
-                    inputEl.placeholder = 'Enter Base64 to decode...';
-                }
-                inputEl.value = urlInput;
-                showStatus('Loaded from URL', 'info');
-            } else if (!loadFromStorage()) {
-                inputs.encode = 'Hello, World!';
-                inputEl.value = 'Hello, World!';
-            }
-
+            document.getElementById('input-label').textContent = MODES[mode].from;
+            document.getElementById('output-label').textContent = MODES[mode].to;
+            input.placeholder = MODES[mode].hint;
+            input.value = inputs[mode];
             convert();
         }
 
-        inputEl.addEventListener('input', () => {
-            inputs[mode] = inputEl.value;
-            debouncedConvert();
-            saveToStorage();
+        function switchTo(newMode) {
+            if (newMode === mode) return;
+            inputs[mode] = input.value;
+            // The first switch carries the result across, so it converts back to the original.
+            inputs[newMode] ||= output.value;
+            show(newMode);
+            tool.changed();
+        }
+
+        const validMode = name => Object.hasOwn(MODES, name) ? name : 'encode';
+
+        function validState(state) {
+            if (typeof state.encode !== 'string' || typeof state.decode !== 'string') return null;
+            return { mode: validMode(state.mode), encode: state.encode, decode: state.decode };
+        }
+
+        // One input, with the other direction left empty.
+        const single = (name, text) => ({ mode: validMode(name), encode: '', decode: '', [validMode(name)]: text });
+
+        const tool = createTool({
+            slug: 'base64-encoder-decoder',
+            sample: single('encode', 'Hello, World!'),
+            // No mode, so Clear stays in the direction you are working in.
+            empty: { encode: '', decode: '' },
+            getState: () => ({ mode, ...inputs, [mode]: input.value }),
+            setState: state => {
+                inputs = { encode: state.encode, decode: state.decode };
+                show(state.mode ?? mode);
+            },
+            toParams: state => state[state.mode].trim() ? { mode: state.mode, input: state[state.mode] } : {},
+            fromParams: params => params.get('input') ? single(params.get('mode'), params.get('input')) : null,
+            validate: validState,
+            // Two older formats: one input for each direction, and before that a single input.
+            fromLegacy: text => {
+                try {
+                    const { mode, input, encodeInput = '', decodeInput = '' } = JSON.parse(text);
+                    if (input && !encodeInput && !decodeInput) return validState(single(mode, input));
+                    return validState({ mode, encode: encodeInput, decode: decodeInput });
+                } catch (e) {
+                    return null;
+                }
+            }
         });
 
-        init();
+        input.addEventListener('input', () => {
+            convert();
+            tool.changed();
+        });
+        document.getElementById('convert').addEventListener('click', () => {
+            convert();
+            tool.changed();
+        });
+        for (const name of Object.keys(MODES)) {
+            document.getElementById('btn-' + name).addEventListener('click', () => switchTo(name));
+        }
+        document.getElementById('copy').addEventListener('click', () => copyText(output.value));
     </script>
 </body>
 </html>

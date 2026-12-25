@@ -11,14 +11,15 @@ A collection of single-file HTML tools hosted at tools.julianwyngaard.dev. Each 
 - `index.html` and `colophon.html` are **generated** by `scripts/` and **committed**.
 - `tools.css` is the shared stylesheet; `tools.js` is the shared script; `STYLE.md` is the style guide for both; `docs/tool-template.html` is the skeleton every new tool starts from.
 - Visitors choose one of three themes, each in light and dark. **Every tool must work in all six looks.** It does if it uses the shared tokens and never names a theme.
-- Older tools are moving over in batches. `npm run check` lists those still on their own styles. Don't copy patterns from them.
-- No npm dependencies and no tests. The build checks colours and contrast; the rest is verified in a browser.
+- `acceptance/` holds what every tool must do, as criteria a script runs in a real browser at desktop and phone size.
+- No npm dependencies. The build checks colours and contrast. The acceptance criteria need Playwright, installed globally, and are run by hand.
 
 ## Commands
 
 ```bash
 npm run build           # Regenerate index.html and colophon.html — run before every commit that touches a tool
 npm run check           # Only the colour and contrast checks (also part of the build)
+npm run accept          # Every acceptance criterion; add -- [slug] for one tool
 npx serve . -l 3737     # Local server (port 3000 is usually taken); open http://localhost:3737/[slug].html
 ```
 
@@ -46,8 +47,8 @@ npx serve . -l 3737     # Local server (port 3000 is usually taken); open http:/
    - `tags` power the homepage search, which matches names and tags but not descriptions. Add three to ten lowercase words or short phrases (letters, digits and single spaces) that someone would type to find the tool and that its name lacks: synonyms (`prettify`), formats (`exif`), jobs (`compare`). Reuse existing tags where they fit. The build fails if a tool has none.
    - `created` and `updated` are `YYYY-MM-DD` and **equal** on creation.
 5. `npm run build`.
-6. Verify every look in the browser at desktop and phone width (see Verification).
-7. Commit **all five files**: `[slug].html`, `[slug].docs.md`, `tools.json`, `index.html`, `colophon.html`.
+6. `acceptance/[slug].criteria.js`: write what the tool must do, and run it (see Acceptance criteria). Then verify every look in the browser at desktop and phone width (see Verification).
+7. Commit **all six files**: `acceptance/[slug].criteria.js`, `[slug].html`, `[slug].docs.md`, `tools.json`, `index.html`, `colophon.html`.
 8. Push and open a PR (see Git workflow).
 
 ## Updating a tool
@@ -66,7 +67,7 @@ npx serve . -l 3737     # Local server (port 3000 is usually taken); open http:/
 | Toolbar | A `<div class="buttons">` directly under the lede: modes and the tool's own actions, a `.spacer`, then **Share URL**, then **Clear** (or **Reset** for tools that always have state). One `button.primary`: the tool's main action, or Share URL if it has none. |
 | Shareable URL | State lives in query params, never the hash. The address bar follows the user's work, so a bookmark always holds what is on screen. Unknown or malformed values fall back to defaults. Past 1,500 characters the address goes back to the bare page and Share says `URL too long to share`. |
 | Old links | Never rename or drop a query param that a released tool has used. Read the old form and write the new one. `URLSearchParams` has already decoded the value: decoding it again breaks any link with a `%`. |
-| Secrets | A tool that takes credentials passes `liveUrl: false`, so they reach the address bar only when the user presses Share. |
+| Secrets | A tool that takes credentials passes `liveUrl: false`, `save: false` and a `shareWarning`, so they are never saved and reach the address bar only when the user presses Share. |
 | Copy buttons | Every output the user would paste elsewhere gets a `button.small` "Copy" that calls `copyText()`. |
 | Status box | `<div id="status" class="status" role="status" aria-live="polite"></div>` before the footer. All feedback goes through `showStatus(message, type)` with type `success`/`error`/`info`/`warning`. Messages clear after 3 s, except errors. |
 | Persistence | Saved to the `localStorage` key `[slug]-state`. Precedence on load: URL, then saved work, then the built-in sample. If a tool saved in another format before, `fromLegacy` reads it. |
@@ -90,6 +91,15 @@ Use these exactly so the tools read as one product:
 - Use the components and tokens in `STYLE.md` (`.buttons`, `button.primary`, `button.small`, `.segmented`, `.field`, `.card`, `.panes`, `.status`, `.chip`, `.badge`, tables). Do not redefine base tokens or restyle base elements.
 - Tool-specific CSS goes in the tool's inline `<style>`, scoped under a tool-specific class, and uses `var(--…)` tokens for colours, radius, and borders. A colour the tokens lack is written `light-dark(#light, #dark)`. The build fails on any other fixed colour, unless its line has a `/* fixed: reason */` comment.
 - Never write a rule for one theme in a tool. If a theme needs something, it is a token in `tools.css`.
+
+## Acceptance criteria
+
+`acceptance/[slug].criteria.js` lists what a tool must do. `common.js` holds what every page must do. Each criterion is one plain sentence and a function that proves it.
+
+- `npm run accept -- [slug]` runs a tool's criteria. Run it before every commit that touches the tool, and run them all after changing `tools.css` or `tools.js`.
+- A new tool, or a new feature, comes with its criteria. Change a criterion only when the intended behaviour changes, and say so in the PR.
+- "Not verified" means a live service could not be reached. It is not a pass.
+- `--root [folder]` tests another checkout, to compare before and after.
 
 ## Verification
 

@@ -4,191 +4,114 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mermaid Diagram Visualiser - tools.julianwyngaard.dev</title>
+    <link rel="stylesheet" href="tools.css">
+    <script src="tools.js"></script>
     <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            margin: 0 auto;
-            padding: 1rem;
-            line-height: 1.6;
-            color: #333;
-        }
-        h1 { margin-bottom: 0.5rem; }
-        .back-link {
-            display: inline-block;
-            margin-bottom: 1rem;
-            color: #0066cc;
-            text-decoration: none;
-        }
-        .back-link:hover { text-decoration: underline; }
-
-        .toolbar {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-            align-items: center;
-        }
-        button {
-            padding: 0.5rem 1rem;
-            font-size: 1rem;
-            cursor: pointer;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            background: #f5f5f5;
-        }
-        button:hover { background: #e5e5e5; }
-        button.primary {
-            background: #0066cc;
-            color: white;
-            border-color: #0066cc;
-        }
-        button.primary:hover { background: #0055aa; }
-        select {
-            padding: 0.5rem;
-            font-size: 1rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            background: #f5f5f5;
+        /* --split is set by dragging the divider. Neither side can be squeezed away. */
+        .diagram {
+            --at: clamp(14rem, var(--split, 40%), 100% - 14rem);
+            position: relative;
+            grid-template-columns: var(--at) minmax(0, 1fr);
+            min-height: 34rem;
         }
 
-        .editor-layout {
-            display: flex;
-            min-height: 500px;
-        }
-        .editor-pane {
-            flex: 0 0 40%;
+        .diagram .card {
             display: flex;
             flex-direction: column;
-            min-width: 200px;
         }
-        .editor-pane label {
-            font-weight: 600;
-            margin-bottom: 0.25rem;
-            font-size: 0.9rem;
-            color: #555;
-        }
-        textarea {
+
+        .diagram textarea {
             flex: 1;
-            width: 100%;
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-            font-size: 14px;
-            padding: 1rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
             resize: none;
             tab-size: 4;
         }
-        textarea:focus {
-            outline: none;
-            border-color: #0066cc;
+
+        .diagram .hint {
+            font-family: var(--font);
+            font-size: 0.82rem;
+            font-weight: 400;
+            color: var(--muted);
         }
 
-        .resize-handle {
-            flex: 0 0 6px;
-            margin: 0 0.5rem;
-            background: #e0e0e0;
-            cursor: col-resize;
-            border-radius: 3px;
-            transition: background 0.15s;
-            align-self: stretch;
-            margin-top: 1.7rem;
-        }
-        .resize-handle:hover,
-        .resize-handle.dragging {
-            background: #0066cc;
-        }
-
-        .preview-pane {
+        .diagram-preview {
             flex: 1;
             display: flex;
-            flex-direction: column;
-            min-width: 200px;
-        }
-        .preview-pane label {
-            font-weight: 600;
-            margin-bottom: 0.25rem;
-            font-size: 0.9rem;
-            color: #555;
-        }
-        .preview-container {
-            flex: 1;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            overflow: auto;
-            background: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             padding: 1rem;
+            overflow: auto;
         }
-        .preview-container svg {
+
+        /* Diagrams carry their own colours, chosen for white paper, so a drawing always sits on
+           the light version of the page. It also shows what the exported file will look like. */
+        .diagram-preview:has(> svg) {
+            color-scheme: light;
+            color: var(--ink);
+            background: var(--surface);
+        }
+
+        .diagram-preview > * { margin: auto; }
+
+        .diagram-preview > svg {
             max-width: 100%;
             height: auto;
         }
-        .preview-placeholder {
-            color: #999;
-            font-style: italic;
-        }
-        .preview-error {
-            color: #721c24;
-            background: #f8d7da;
-            padding: 1rem;
-            border-radius: 4px;
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-            font-size: 13px;
-            white-space: pre-wrap;
-            word-break: break-word;
+
+        .diagram-preview .note { color: var(--muted); }
+
+        .diagram-preview .problem {
             max-width: 100%;
+            margin: 0 auto auto 0;
+            padding: 0.75rem;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            font-family: var(--mono);
+            font-size: 0.85rem;
+            color: var(--err-ink);
+            background: var(--err-bg);
+            border-radius: var(--radius);
         }
 
-        .status {
-            margin-top: 0.5rem;
-            padding: 0.5rem;
-            border-radius: 4px;
-            font-size: 0.9rem;
-        }
-        .status.success { background: #d4edda; color: #155724; }
-        .status.error { background: #f8d7da; color: #721c24; }
-        .status.info { background: #e7f3ff; color: #004085; }
-        .status:empty { display: none; }
-
-        footer {
-            margin-top: 2rem;
-            padding-top: 1rem;
-            border-top: 1px solid #eee;
-            color: #666;
-            font-size: 0.9rem;
+        .diagram-divider {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: var(--at);
+            width: 1rem;
+            cursor: col-resize;
+            touch-action: none;
         }
 
-        @media (max-width: 768px) {
-            .editor-layout {
-                flex-direction: column;
-                min-height: auto;
-            }
-            .editor-pane {
-                flex-basis: auto;
-            }
-            .resize-handle {
-                display: none;
-            }
-            textarea {
-                min-height: 200px;
-            }
-            .preview-container {
-                min-height: 300px;
-            }
+        .diagram-divider::after {
+            content: '';
+            position: absolute;
+            top: calc(50% - 1.5rem);
+            left: calc(50% - 0.125rem);
+            width: 0.25rem;
+            height: 3rem;
+            background: var(--muted);
+            border-radius: var(--radius-pill);
+        }
+
+        .diagram-divider:hover::after,
+        .diagram-divider:active::after { background: var(--link); }
+
+        @media (max-width: 640px) {
+            .diagram { grid-template-columns: minmax(0, 1fr); }
+            .diagram textarea { min-height: 15rem; }
+            .diagram-preview { min-height: 18rem; }
+            .diagram-exports .spacer { flex-basis: 100%; }
+            .diagram-divider,
+            .diagram .hint { display: none; }
         }
     </style>
 </head>
 <body>
-    <a href="index.html" class="back-link">&larr; All Tools</a>
+    <site-header></site-header>
     <h1>Mermaid Diagram Visualiser</h1>
-    <p>Write or paste Mermaid diagram syntax to render diagrams live.</p>
+    <p class="lede">Write or paste Mermaid syntax. The diagram redraws as you type.</p>
 
-    <div class="toolbar">
-        <select id="examples" onchange="loadExample()">
-            <option value="">Load example...</option>
+    <div class="buttons">
+        <select id="examples" aria-label="Load example">
+            <option value="">Load example…</option>
             <option value="flowchart">Flowchart</option>
             <option value="sequence">Sequence Diagram</option>
             <option value="state">State Diagram</option>
@@ -202,47 +125,55 @@
             <option value="quadrant">Quadrant Chart</option>
             <option value="sankey">Sankey Diagram</option>
         </select>
-        <button class="primary" onclick="render()">Render</button>
-        <button onclick="copySource()">Copy Source</button>
-        <button onclick="copySVG()">Copy SVG</button>
-        <button onclick="downloadSVG()">Download SVG</button>
-        <button onclick="downloadPNG()">Download PNG</button>
-        <button onclick="shareURL()">Share URL</button>
-        <button onclick="clearAll()">Clear</button>
+        <button id="render" class="primary">Render</button>
+        <span class="spacer"></span>
+        <button id="share">Share URL</button>
+        <button id="clear">Clear</button>
     </div>
 
-    <div class="editor-layout">
-        <div class="editor-pane">
-            <label for="mermaid-input">Mermaid Source</label>
-            <textarea id="mermaid-input" placeholder="graph LR&#10;    A --> B" spellcheck="false"></textarea>
-        </div>
-        <div class="resize-handle" id="resize-handle"></div>
-        <div class="preview-pane">
-            <label>Preview</label>
-            <div id="preview" class="preview-container">
-                <span class="preview-placeholder">Enter Mermaid syntax and press Render</span>
+    <main class="diagram panes">
+        <section class="card">
+            <div class="card-header">
+                <label for="mermaid-input">Mermaid source</label>
+                <span class="spacer"></span>
+                <span id="keys" class="hint">Esc, then Tab to leave</span>
+                <button id="copy-source" class="small">Copy Source</button>
             </div>
-        </div>
-    </div>
+            <textarea id="mermaid-input" spellcheck="false" aria-describedby="keys" placeholder="graph LR&#10;    A --&gt; B"></textarea>
+        </section>
+        <section class="card">
+            <div class="card-header diagram-exports">
+                <span>Preview</span>
+                <span class="spacer"></span>
+                <button id="copy-svg" class="small">Copy SVG</button>
+                <button id="download-svg" class="small">Download SVG</button>
+                <button id="download-png" class="small">Download PNG</button>
+            </div>
+            <div id="preview" class="diagram-preview" role="group" aria-label="Preview"></div>
+        </section>
+        <div id="resize-handle" class="diagram-divider" role="separator" tabindex="0" aria-orientation="vertical"
+             aria-label="Editor width" aria-valuemin="15" aria-valuemax="85" aria-valuenow="40"></div>
+    </main>
 
-    <div id="status" class="status"></div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
 
     <footer>
         <a href="index.html">tools.julianwyngaard.dev</a> |
+        <a href="diagram-visualiser.html">Diagram Visualiser</a> |
         <a href="https://github.com/quietrobotnz/logitrade-html-tools">Source</a>
     </footer>
 
-    <script type="module">
-        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    <script>
+        // ABOUTME: Mermaid diagram editor: source beside a live drawing, with SVG and PNG export.
+        // ABOUTME: Draws with Mermaid in strict mode and strips unsafe links; tools.js shares and saves.
 
-        const STORAGE_KEY = 'mermaid-diagram-visualiser-src';
-        const textarea = document.getElementById('mermaid-input');
-        const preview = document.getElementById('preview');
-        const statusEl = document.getElementById('status');
-        let renderTimeout = null;
-        let renderCounter = 0;
+        const { createTool, showStatus, copyText } = Tools;
 
-        mermaid.initialize({ startOnLoad: false, theme: 'default' });
+        const SLUG = 'mermaid-diagram-visualiser';
+        const OLD_KEY = 'mermaid-diagram-visualiser-src';
+        const DRAW_DELAY = 500;
+        const PNG_SCALE = 2;
+        const MAX_PNG_SIDE = 16384; // the longest canvas side browsers accept
 
         const EXAMPLES = {
             flowchart: `graph TD
@@ -537,257 +468,259 @@
     Passed,Staging,25`
         };
 
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
+        const input = document.getElementById('mermaid-input');
+        const examples = document.getElementById('examples');
+        const preview = document.getElementById('preview');
+        const layout = document.querySelector('.diagram');
+        const divider = document.getElementById('resize-handle');
 
-        function showStatus(message, type) {
-            statusEl.textContent = message;
-            statusEl.className = 'status ' + type;
-            if (type === 'success' || type === 'info') {
-                setTimeout(() => {
-                    statusEl.textContent = '';
-                    statusEl.className = 'status';
-                }, 3000);
-            }
-        }
+        // ---- Drawing ---------------------------------------------------------
+        let drawings = 0;
 
-        async function render() {
-            const src = textarea.value.trim();
-            if (!src) {
-                preview.innerHTML = '<span class="preview-placeholder">Enter Mermaid syntax and press Render</span>';
-                return;
-            }
+        async function drawMermaid(mermaid, source) {
+            const id = 'mermaid-diagram-' + ++drawings;
             try {
-                renderCounter++;
-                const id = 'mermaid-diagram-' + renderCounter;
-                const { svg } = await mermaid.render(id, src);
-                preview.innerHTML = svg;
-                saveToStorage(src);
-                statusEl.textContent = '';
-                statusEl.className = 'status';
+                // A template is inert: nothing in it loads or runs before removeUnsafe() has seen it.
+                const template = document.createElement('template');
+                template.innerHTML = (await mermaid.render(id, source.trim())).svg;
+                return template.content.querySelector('svg');
+            } finally {
+                // Mermaid leaves its workspace on the page after a mistake.
+                document.getElementById('d' + id)?.remove();
+            }
+        }
+
+        // Resolves to a function that turns source into an <svg> element, or throws what is wrong with it.
+        const engine = import('https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs')
+            .then(({ default: mermaid }) => {
+                mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'strict', suppressErrorRendering: true });
+                return source => drawMermaid(mermaid, source);
+            });
+        engine.catch(() => { /* draw() reports it */ });
+
+        // A diagram can come from a stranger's link, and shapes in it can be links too.
+        function safeLink(value) {
+            try {
+                // Parsing drops the spaces and control characters that can hide "javascript:".
+                const url = new URL(value);
+                return ['http:', 'https:', 'mailto:'].includes(url.protocol) ? url.href : null;
             } catch (e) {
-                preview.innerHTML = '<span class="preview-error">' + escapeHtml(e.message || String(e)) + '</span>';
+                return null; // not a full address
             }
         }
 
-        function debouncedRender() {
-            clearTimeout(renderTimeout);
-            renderTimeout = setTimeout(render, 500);
-        }
-
-        textarea.addEventListener('input', debouncedRender);
-
-        textarea.addEventListener('keydown', function(e) {
-            if (e.key === 'Tab') {
-                e.preventDefault();
-                const start = this.selectionStart;
-                const end = this.selectionEnd;
-                this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
-                this.selectionStart = this.selectionEnd = start + 4;
-                debouncedRender();
-            }
-        });
-
-        window.loadExample = function() {
-            const sel = document.getElementById('examples');
-            const key = sel.value;
-            if (!key) return;
-            textarea.value = EXAMPLES[key];
-            sel.value = '';
-            render();
-        };
-
-        window.copySource = function() {
-            const text = textarea.value;
-            if (!text.trim()) {
-                showStatus('Nothing to copy', 'error');
-                return;
-            }
-            navigator.clipboard.writeText(text).then(() => {
-                showStatus('Mermaid source copied to clipboard', 'success');
-            }).catch(() => {
-                textarea.select();
-                document.execCommand('copy');
-                showStatus('Mermaid source copied to clipboard', 'success');
-            });
-        };
-
-        window.copySVG = function() {
-            const svg = preview.querySelector('svg');
-            if (!svg) {
-                showStatus('No diagram to copy', 'error');
-                return;
-            }
-            const svgText = new XMLSerializer().serializeToString(svg);
-            navigator.clipboard.writeText(svgText).then(() => {
-                showStatus('SVG copied to clipboard', 'success');
-            }).catch(() => {
-                showStatus('Failed to copy SVG', 'error');
-            });
-        };
-
-        window.downloadSVG = function() {
-            const svg = preview.querySelector('svg');
-            if (!svg) {
-                showStatus('No diagram to download', 'error');
-                return;
-            }
-            const svgText = new XMLSerializer().serializeToString(svg);
-            const blob = new Blob([svgText], { type: 'image/svg+xml' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'diagram.svg';
-            a.click();
-            URL.revokeObjectURL(url);
-            showStatus('SVG downloaded', 'success');
-        };
-
-        window.downloadPNG = function() {
-            const svg = preview.querySelector('svg');
-            if (!svg) {
-                showStatus('No diagram to download', 'error');
-                return;
-            }
-            const svgText = new XMLSerializer().serializeToString(svg);
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            const img = new Image();
-            const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
-            const url = URL.createObjectURL(svgBlob);
-
-            img.onload = function() {
-                const scale = 2;
-                canvas.width = img.width * scale;
-                canvas.height = img.height * scale;
-                ctx.fillStyle = 'white';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                URL.revokeObjectURL(url);
-
-                canvas.toBlob(function(blob) {
-                    const pngUrl = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = pngUrl;
-                    a.download = 'diagram.png';
-                    a.click();
-                    URL.revokeObjectURL(pngUrl);
-                    showStatus('PNG downloaded (2x resolution)', 'success');
-                }, 'image/png');
-            };
-
-            img.onerror = function() {
-                URL.revokeObjectURL(url);
-                showStatus('Failed to generate PNG', 'error');
-            };
-
-            img.src = url;
-        };
-
-        window.shareURL = function() {
-            const src = textarea.value.trim();
-            if (!src) {
-                showStatus('Nothing to share', 'error');
-                return;
-            }
-            const encoded = encodeURIComponent(src);
-            const maxLength = 2000;
-            if (encoded.length > maxLength) {
-                showStatus('Diagram too large to share via URL (' + encoded.length + ' chars, max ' + maxLength + ')', 'error');
-                return;
-            }
-            const url = window.location.origin + window.location.pathname + '?src=' + encoded;
-            window.history.replaceState({}, '', '?src=' + encoded);
-            navigator.clipboard.writeText(url).then(() => {
-                showStatus('URL copied to clipboard', 'success');
-            }).catch(() => {
-                showStatus('URL updated - copy from address bar', 'info');
-            });
-        };
-
-        window.clearAll = function() {
-            textarea.value = '';
-            preview.innerHTML = '<span class="preview-placeholder">Enter Mermaid syntax and press Render</span>';
-            statusEl.textContent = '';
-            statusEl.className = 'status';
-            localStorage.removeItem(STORAGE_KEY);
-            window.history.replaceState({}, '', window.location.pathname);
-        };
-
-        function saveToStorage(src) {
-            try {
-                localStorage.setItem(STORAGE_KEY, src);
-            } catch (e) { /* ignore quota errors */ }
-        }
-
-        function loadState() {
-            const params = new URLSearchParams(window.location.search);
-            const srcParam = params.get('src');
-            if (srcParam) {
-                try {
-                    textarea.value = decodeURIComponent(srcParam);
-                    showStatus('Loaded diagram from URL', 'info');
-                    render();
-                    return;
-                } catch (e) {
-                    showStatus('Failed to load diagram from URL', 'error');
+        // Runs on every drawing before it reaches the page, so copies and downloads are safe as well.
+        function removeUnsafe(svg) {
+            svg.querySelectorAll('script, iframe, object, embed, form, animate, animateMotion, animateTransform, set')
+                .forEach(element => element.remove());
+            for (const element of [svg, ...svg.querySelectorAll('*')]) {
+                const isLink = element.localName === 'a';
+                const isPicture = ['image', 'img', 'feImage'].includes(element.localName);
+                for (const { name, localName, value } of [...element.attributes]) {
+                    const attribute = localName.toLowerCase();
+                    if (attribute.startsWith('on')) element.removeAttribute(name);
+                    if (!/(^|:)(href|src|srcset|action|formaction)$/.test(attribute)) continue;
+                    // References inside the drawing, and pictures Mermaid builds in.
+                    if (!isLink && value.startsWith('#')) continue;
+                    if (isPicture && /^data:image\/(png|jpeg|gif|webp);/.test(value)) continue;
+                    const link = safeLink(value);
+                    if (link) element.setAttribute(name, link);
+                    else element.removeAttribute(name);
+                }
+                if (isLink) {
+                    element.setAttribute('target', '_blank');
+                    element.setAttribute('rel', 'noopener noreferrer');
                 }
             }
+            return svg;
+        }
 
-            const stored = localStorage.getItem(STORAGE_KEY);
-            if (stored) {
-                textarea.value = stored;
-                render();
+        function showText(className, text) {
+            const note = document.createElement('div');
+            note.className = className;
+            note.textContent = text;
+            preview.replaceChildren(note);
+        }
+
+        let latest = 0;
+        let drawTimer = null;
+
+        async function draw() {
+            clearTimeout(drawTimer);
+            const job = ++latest;
+            const source = input.value;
+            if (!source.trim()) {
+                showText('note', 'Enter Mermaid syntax to see a diagram');
                 return;
             }
-
-            textarea.value = EXAMPLES.flowchart;
-            render();
+            if (!preview.querySelector('svg')) showText('note', 'Drawing…');
+            let show;
+            try {
+                const render = await engine.catch(() => {
+                    throw new Error('Mermaid did not load. Check your connection, then reload the page.');
+                });
+                const svg = removeUnsafe(await render(source));
+                show = () => preview.replaceChildren(svg);
+            } catch (e) {
+                show = () => showText('problem', e.message || String(e));
+            }
+            // Newer source, or Clear, may have overtaken this drawing.
+            if (job === latest) show();
         }
 
-        // Resizable split pane
-        const resizeHandle = document.getElementById('resize-handle');
-        const editorPane = document.querySelector('.editor-pane');
-        const layout = document.querySelector('.editor-layout');
+        // ---- State: sharing, saving and Clear --------------------------------
+        // Work saved before tools.js had its own key. createTool() reads it through fromLegacy.
+        function moveOldWork() {
+            try {
+                const old = localStorage.getItem(OLD_KEY);
+                if (old === null) return;
+                if (localStorage.getItem(SLUG + '-state') === null) localStorage.setItem(SLUG + '-state', old);
+                localStorage.removeItem(OLD_KEY);
+            } catch (e) { /* storage is blocked or full */ }
+        }
 
-        function startResize(e) {
+        moveOldWork();
+        const tool = createTool({
+            slug: SLUG,
+            sample: { source: EXAMPLES.flowchart },
+            empty: { source: '' },
+            getState: () => ({ source: input.value }),
+            setState: state => {
+                input.value = state.source;
+                draw();
+            },
+            toParams: ({ source }) => ({ src: source.trim() ? source : '' }),
+            fromParams: params => params.get('src') ? { source: params.get('src') } : null,
+            validate: state => typeof state.source === 'string' ? { source: state.source } : null,
+            fromLegacy: source => source ? { source } : null
+        });
+
+        // ---- Export ----------------------------------------------------------
+        // The drawing as the text of an SVG file, or '' if there is none.
+        function svgText() {
+            const svg = preview.querySelector('svg');
+            if (!svg) return '';
+            const copy = svg.cloneNode(true);
+            // Mermaid stretches to fit the page. A file needs the diagram's own size.
+            const { width, height } = svg.viewBox.baseVal;
+            if (width && height) {
+                copy.setAttribute('width', width);
+                copy.setAttribute('height', height);
+                copy.style.maxWidth = '';
+            }
+            return new XMLSerializer().serializeToString(copy);
+        }
+
+        function save(blob, name) {
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = name;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        }
+
+        function loadImage(url) {
+            return new Promise((resolve, reject) => {
+                const image = new Image();
+                image.onload = () => resolve(image);
+                image.onerror = () => reject(new Error('The drawing could not be read'));
+                image.src = url;
+            });
+        }
+
+        async function pngBlob(text) {
+            // A data: address, because Chrome won't export a canvas holding HTML labels from a blob: one.
+            const image = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text));
+            const scale = Math.min(PNG_SCALE, MAX_PNG_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(image.naturalWidth * scale);
+            canvas.height = Math.round(image.naturalHeight * scale);
+            const pen = canvas.getContext('2d');
+            pen.fillStyle = 'white';
+            pen.fillRect(0, 0, canvas.width, canvas.height);
+            pen.drawImage(image, 0, 0, canvas.width, canvas.height);
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            if (!blob) throw new Error('The picture is too large');
+            return blob;
+        }
+
+        async function download(name, makeBlob) {
+            const text = svgText();
+            if (!text) {
+                showStatus('Nothing to download');
+                return;
+            }
+            try {
+                save(await makeBlob(text), name);
+                showStatus('Downloaded ' + name, 'success');
+            } catch (e) {
+                showStatus('PNG failed — use Download SVG instead', 'error');
+            }
+        }
+
+        document.getElementById('copy-source').addEventListener('click', () => copyText(input.value.trim() && input.value));
+        document.getElementById('copy-svg').addEventListener('click', () =>
+            copyText(svgText(), undefined, ['Copy failed — use Download SVG instead', 'error']));
+        document.getElementById('download-svg').addEventListener('click', () =>
+            download('diagram.svg', text => new Blob([text], { type: 'image/svg+xml' })));
+        document.getElementById('download-png').addEventListener('click', () => download('diagram.png', pngBlob));
+
+        // ---- Editor ----------------------------------------------------------
+        function edited(delay) {
+            showStatus('');
+            clearTimeout(drawTimer);
+            if (delay) drawTimer = setTimeout(draw, delay);
+            else draw();
+            tool.changed();
+        }
+
+        input.addEventListener('input', () => edited(DRAW_DELAY));
+
+        // Tab indents. Shift+Tab moves back as usual, and Esc lets the next Tab move on.
+        let leaving = false;
+        input.addEventListener('keydown', e => {
+            if (e.key === 'Tab' && !e.shiftKey && !leaving) {
+                e.preventDefault();
+                input.setRangeText('    ', input.selectionStart, input.selectionEnd, 'end');
+                edited(DRAW_DELAY);
+            }
+            leaving = e.key === 'Escape';
+        });
+
+        examples.addEventListener('change', () => {
+            if (!examples.value) return;
+            input.value = EXAMPLES[examples.value];
+            input.scrollTop = 0;
+            examples.value = '';
+            edited(0);
+        });
+        document.getElementById('render').addEventListener('click', () => edited(0));
+
+        // ---- Divider ---------------------------------------------------------
+        function setSplit(percent) {
+            const value = Math.min(85, Math.max(15, percent));
+            layout.style.setProperty('--split', value + '%');
+            divider.setAttribute('aria-valuenow', Math.round(value));
+        }
+
+        divider.addEventListener('pointerdown', e => {
+            if (e.button !== 0) return;
             e.preventDefault();
-            resizeHandle.classList.add('dragging');
-            document.body.style.cursor = 'col-resize';
-            document.body.style.userSelect = 'none';
-
-            function onMove(e) {
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const layoutRect = layout.getBoundingClientRect();
-                const fraction = (clientX - layoutRect.left) / layoutRect.width;
-                const clamped = Math.min(Math.max(fraction, 0.15), 0.85);
-                editorPane.style.flexBasis = (clamped * 100) + '%';
-            }
-
-            function onEnd() {
-                resizeHandle.classList.remove('dragging');
-                document.body.style.cursor = '';
-                document.body.style.userSelect = '';
-                document.removeEventListener('mousemove', onMove);
-                document.removeEventListener('mouseup', onEnd);
-                document.removeEventListener('touchmove', onMove);
-                document.removeEventListener('touchend', onEnd);
-            }
-
-            document.addEventListener('mousemove', onMove);
-            document.addEventListener('mouseup', onEnd);
-            document.addEventListener('touchmove', onMove);
-            document.addEventListener('touchend', onEnd);
-        }
-
-        resizeHandle.addEventListener('mousedown', startResize);
-        resizeHandle.addEventListener('touchstart', startResize);
-
-        window.render = render;
-        loadState();
+            divider.setPointerCapture(e.pointerId);
+            const grip = e.clientX - divider.getBoundingClientRect().left;
+            const move = ({ clientX }) => {
+                const box = layout.getBoundingClientRect();
+                setSplit((clientX - grip - box.left) / box.width * 100);
+            };
+            divider.addEventListener('pointermove', move);
+            divider.addEventListener('lostpointercapture', () => divider.removeEventListener('pointermove', move), { once: true });
+        });
+        divider.addEventListener('keydown', e => {
+            const step = { ArrowLeft: -2, ArrowRight: 2 }[e.key];
+            if (!step) return;
+            e.preventDefault();
+            setSplit(Number(divider.getAttribute('aria-valuenow')) + step);
+        });
     </script>
 </body>
 </html>

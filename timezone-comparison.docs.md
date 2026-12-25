@@ -14,7 +14,7 @@ Compare working hours across timezones to find a meeting slot that works for eve
 - Zones offset by 30 or 45 minutes (India, Nepal, Adelaide) show their real local time, e.g. `9:30`
 - Adjustable working hours — including overnight windows such as 22:00–06:00 — and meeting date
 - The place-name column stays pinned while the hour strip scrolls sideways
-- Shareable URLs with the full comparison embedded
+- Shareable URLs with the full comparison embedded (up to 1,500 characters); the address bar follows your work
 - Remembers your last setup, including custom place names, via localStorage
 
 ## How to Use
@@ -25,6 +25,7 @@ Compare working hours across timezones to find a meeting slot that works for eve
 4. Click any hour in any strip — the selected time updates everywhere, with the exact local time and date per place
 5. Look for the green band in the "Overlap" bar: those hours fall within working hours for everyone
 6. Click **Share URL** to copy a URL that reproduces the exact comparison for others
+7. **Reset** goes back to just your own timezone, today at 09:00, and forgets the saved comparison
 
 ## URL Parameters
 
@@ -56,4 +57,4 @@ Compare working hours across timezones to find a meeting slot that works for eve
 
 2026-08-29 - Adopt shared tools.css and standard toolbar/status conventions
 
-2026-12-25 - Works in all three site themes, in light and dark
+2026-12-25 - Moved to the shared themes and script. Removing the first place keeps the meeting at the same moment even on another date, and Reset empties the address and saved work.

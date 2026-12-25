@@ -497,7 +497,11 @@ input[type="radio"]:focus-visible {
 .panes > .card + .card { margin-left: min(0px, var(--panel-gap)); }
 
 /* ---- Status ---- */
+/* Sticky, so a message shows even when the end of a long page is off screen. */
 .status {
+    position: sticky;
+    bottom: 0.5rem;
+    z-index: 5;
     margin: 0.75rem 0;
     padding: 0.5rem 0.75rem;
     font-size: 0.9rem;
@@ -563,7 +567,7 @@ th {
     color: var(--muted);
 }
 
-tr:last-child td { border-bottom: none; }
+tbody tr:last-child > * { border-bottom: none; }
 
 /* ---- Code ---- */
 code {

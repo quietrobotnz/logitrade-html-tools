@@ -7,7 +7,7 @@
       "category": "data",
       "tags": ["pretty print", "prettify", "beautify", "minify", "validate", "lint"],
       "created": "2026-01-18",
-      "updated": "2026-01-18"
+      "updated": "2026-12-25"
     },
     {
       "slug": "word-character-counter",
@@ -16,7 +16,7 @@
       "category": "data",
       "tags": ["text", "word count", "length", "letters"],
       "created": "2026-01-19",
-      "updated": "2026-01-19"
+      "updated": "2026-12-25"
     },
     {
       "slug": "json-diff",
@@ -25,7 +25,7 @@
       "category": "data",
       "tags": ["compare", "difference", "changes"],
       "created": "2026-01-22",
-      "updated": "2026-01-22"
+      "updated": "2026-12-25"
     },
     {
       "slug": "subnet-calculator",
@@ -34,7 +34,7 @@
       "category": "networking",
       "tags": ["network", "ip", "cidr", "netmask", "vlsm"],
       "created": "2026-01-24",
-      "updated": "2026-01-24"
+      "updated": "2026-12-25"
     },
     {
       "slug": "lorem-ipsum-generator",
@@ -43,7 +43,7 @@
       "category": "data",
       "tags": ["text", "placeholder", "dummy", "filler"],
       "created": "2026-01-26",
-      "updated": "2026-01-26"
+      "updated": "2026-12-25"
     },
     {
       "slug": "jwt-decoder",
@@ -52,7 +52,7 @@
       "category": "dev",
       "tags": ["json web token", "auth", "bearer", "claims"],
       "created": "2026-01-29",
-      "updated": "2026-01-29"
+      "updated": "2026-12-25"
     },
     {
       "slug": "url-decoder",
@@ -61,7 +61,7 @@
       "category": "dev",
       "tags": ["link", "parse", "query string", "params", "percent encoding"],
       "created": "2026-01-29",
-      "updated": "2026-01-29"
+      "updated": "2026-12-25"
     },
     {
       "slug": "diagram-visualiser",
@@ -70,7 +70,7 @@
       "category": "dev",
       "tags": ["graphviz", "dot", "graph", "flowchart", "state machine", "svg"],
       "created": "2026-03-15",
-      "updated": "2026-03-15"
+      "updated": "2026-12-25"
     },
     {
       "slug": "mermaid-diagram-visualiser",
@@ -79,7 +79,7 @@
       "category": "dev",
       "tags": ["flowchart", "sequence", "gantt", "er diagram", "class diagram", "svg"],
       "created": "2026-03-15",
-      "updated": "2026-03-15"
+      "updated": "2026-12-25"
     },
     {
       "slug": "json-to-yaml",
@@ -97,7 +97,7 @@
       "category": "data",
       "tags": ["convert", "yml to json"],
       "created": "2026-03-25",
-      "updated": "2026-03-25"
+      "updated": "2026-12-25"
     },
     {
       "slug": "base64-encoder-decoder",
@@ -106,7 +106,7 @@
       "category": "data",
       "tags": ["convert", "text", "b64", "btoa", "atob"],
       "created": "2026-03-31",
-      "updated": "2026-03-31"
+      "updated": "2026-12-25"
     },
     {
       "slug": "dns-lookup",
@@ -115,7 +115,7 @@
       "category": "networking",
       "tags": ["network", "ip", "records", "mx", "txt", "cname", "nameserver", "reverse dns", "dig", "nslookup"],
       "created": "2026-06-28",
-      "updated": "2026-06-28"
+      "updated": "2026-12-25"
     },
     {
       "slug": "color-picker",
@@ -124,7 +124,7 @@
       "category": "image",
       "tags": ["colour", "hex", "rgb", "hsl", "eyedropper", "image"],
       "created": "2026-07-01",
-      "updated": "2026-08-09"
+      "updated": "2026-12-25"
     },
     {
       "slug": "timezone-comparison",

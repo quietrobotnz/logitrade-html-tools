@@ -62,7 +62,8 @@
     <p class="lede">Paste a link to strip click-tracking parameters (UTM and friends) while keeping everything else.</p>
 
     <div class="buttons">
-        <button id="share">Share URL</button>
+        <span class="spacer"></span>
+        <button id="share" class="primary">Share URL</button>
         <button id="clear">Clear</button>
     </div>
 
@@ -138,12 +139,12 @@
         // ABOUTME: URL Cleaner — strips click-tracking query parameters (UTM, Google, social, email,
         // ABOUTME: other) from a pasted URL, keeping everything else; live output and shareable.
 
-        const STORAGE_KEY = 'url-cleaner-state';
-        const MAX_URL_LENGTH = 1500;
+        const { createTool, copyText } = Tools;
+
         const SAMPLE = 'https://example.com/pricing?utm_source=newsletter&utm_medium=email&utm_campaign=summer-sale&gclid=AbC123&fbclid=IGwAz&plan=pro';
 
         // Families of tracking parameters. `prefixes` match on a lowercase prefix
-        // (any utm_*), `params` match on the exact lowercase name. Order here is the
+        // (any utm_* or pk_*), `params` match on the exact lowercase name. Order here is the
         // display and matching order.
         const TRACKING = {
             utm: {
@@ -168,8 +169,9 @@
             },
             other: {
                 label: 'Other',
-                hint: 'msclkid, pk_source, pk_medium, pk_campaign, pk_keyword',
-                params: ['msclkid', 'pk_source', 'pk_medium', 'pk_campaign', 'pk_keyword', 'pk_content']
+                hint: 'msclkid, pk_source, pk_medium, pk_campaign, pk_keyword, pk_content',
+                params: ['msclkid'],
+                prefixes: ['pk_']
             }
         };
         const ALL_FAMILIES = Object.keys(TRACKING);
@@ -179,7 +181,6 @@
             output: document.getElementById('output'),
             removed: document.getElementById('removed'),
             removedCount: document.getElementById('removed-count'),
-            status: document.getElementById('status'),
             checkboxes: {}
         };
         document.querySelectorAll('[data-fam]').forEach(cb => {
@@ -187,94 +188,6 @@
             els.checkboxes[id] = cb;
             cb.parentElement.title = TRACKING[id] ? TRACKING[id].hint : '';
         });
-
-        // ---- Status ----------------------------------------------------------
-        let statusTimer = null;
-
-        function showStatus(message, type) {
-            clearTimeout(statusTimer);
-            els.status.textContent = message;
-            els.status.className = 'status ' + (type || 'info');
-            // Errors stay up; everything else clears itself.
-            if (type !== 'error') {
-                statusTimer = setTimeout(() => {
-                    els.status.textContent = '';
-                    els.status.className = 'status';
-                }, 3000);
-            }
-        }
-
-        // ---- Clipboard -------------------------------------------------------
-        function copyText(text) {
-            if (!text) {
-                showStatus('Nothing to copy', 'info');
-                return;
-            }
-            navigator.clipboard.writeText(text)
-                .then(() => showStatus('Copied to clipboard', 'success'))
-                // Never claim success we cannot confirm.
-                .catch(() => showStatus('Copy failed — select and copy manually', 'error'));
-        }
-
-        // ---- URL state -------------------------------------------------------
-        function buildQuery() {
-            const params = new URLSearchParams();
-            const value = els.input.value.trim();
-            if (value) params.set('input', value);
-            const enabled = getEnabledFamilies();
-            // Only encode the selection when it differs from the default (all on),
-            // so most shared links stay short.
-            if (enabled.length !== ALL_FAMILIES.length) {
-                params.set('fam', enabled.join(','));
-            }
-            return params.toString();
-        }
-
-        function shareURL() {
-            const qs = buildQuery();
-            if (!qs) {
-                showStatus('Nothing to share', 'info');
-                return;
-            }
-            if (qs.length > MAX_URL_LENGTH) {
-                showStatus('URL too long to share', 'error');
-                return;
-            }
-            const url = location.origin + location.pathname + '?' + qs;
-            history.replaceState({}, '', '?' + qs);
-            navigator.clipboard.writeText(url)
-                .then(() => showStatus('URL copied to clipboard', 'success'))
-                .catch(() => showStatus('URL updated — copy from address bar', 'info'));
-        }
-
-        // ---- Persistence -----------------------------------------------------
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    input: els.input.value,
-                    families: getEnabledFamilies()
-                }));
-            } catch (e) { /* private browsing, quota — not worth reporting */ }
-        }
-
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return null;
-                return JSON.parse(raw) || null;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function clearAll() {
-            els.input.value = '';
-            setFamilies(ALL_FAMILIES);
-            run();
-            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-            history.replaceState({}, '', location.pathname);
-            showStatus('Cleared', 'success');
-        }
 
         // ---- The tool itself -------------------------------------------------
         function getEnabledFamilies() {
@@ -288,10 +201,14 @@
             });
         }
 
-        function loadFamilies(famStr) {
-            if (famStr == null) return ALL_FAMILIES.slice();
-            const selected = famStr.split(',').map(s => s.trim()).filter(Boolean);
-            return ALL_FAMILIES.filter(id => selected.includes(id));
+        // The families named in a link. An empty list was how older links said none; one with
+        // no known name in it falls back to all.
+        function readFamilies(text) {
+            if (text === null) return ALL_FAMILIES;
+            if (text === '' || text === 'none') return [];
+            const names = text.split(',').map(name => name.trim());
+            const known = ALL_FAMILIES.filter(id => names.includes(id));
+            return known.length ? known : ALL_FAMILIES;
         }
 
         // A query segment is stripped if its (lowercased, decoded) name matches any
@@ -378,50 +295,56 @@
         }
 
         function run() {
-            const result = cleanURL(els.input.value, getEnabledFamilies());
-            renderOutput(result);
-            saveState();
+            renderOutput(cleanURL(els.input.value, getEnabledFamilies()));
         }
 
-        // ---- Init ------------------------------------------------------------
-        function init() {
-            const params = new URLSearchParams(location.search);
-            const urlInput = params.get('input');
-            const famFromUrl = params.has('fam') ? loadFamilies(params.get('fam')) : null;
+        // ---- State: sharing, saving and Clear --------------------------------
+        // Saved work, in this format or the one before it, as a state; null if it is damaged.
+        function validState(saved) {
+            if (typeof saved.input !== 'string') return null;
+            const families = Array.isArray(saved.families) ? saved.families : ALL_FAMILIES;
+            return { input: saved.input, families };
+        }
 
-            let input;
-            if (typeof urlInput === 'string' && urlInput.length <= MAX_URL_LENGTH) {
-                input = urlInput;
-                showStatus('Loaded from URL', 'info');
-            } else {
-                const saved = loadState();
-                input = (saved && typeof saved.input === 'string' && saved.input)
-                    ? saved.input
-                    : SAMPLE;
+        const tool = createTool({
+            slug: 'url-cleaner',
+            sample: { input: SAMPLE, families: ALL_FAMILIES },
+            empty: { input: '', families: ALL_FAMILIES },
+            getState: () => ({ input: els.input.value, families: getEnabledFamilies() }),
+            setState: state => {
+                els.input.value = state.input;
+                setFamilies(state.families);
+                run();
+            },
+            toParams: ({ input, families }) => input.trim() ? {
+                input: input.trim(),
+                // Left out when all are on, so most links stay short.
+                fam: families.length === ALL_FAMILIES.length ? '' : families.join(',') || 'none'
+            } : {},
+            // Older links could hold the families alone.
+            fromParams: params => params.get('input') || params.has('fam')
+                ? { input: params.get('input') || SAMPLE, families: readFamilies(params.get('fam')) }
+                : null,
+            validate: validState,
+            fromLegacy: text => {
+                try {
+                    const saved = JSON.parse(text);
+                    return saved && saved.input ? validState(saved) : null;
+                } catch (e) {
+                    return null;
+                }
             }
-            els.input.value = input;
+        });
 
-            // Families: URL param, then localStorage, then all on.
-            let fams = famFromUrl;
-            if (!fams) {
-                const saved = loadState();
-                fams = (saved && Array.isArray(saved.families)) ? saved.families : ALL_FAMILIES;
-            }
-            setFamilies(fams);
-
+        // ---- Events ----------------------------------------------------------
+        function edited() {
             run();
-
-            document.getElementById('share').addEventListener('click', shareURL);
-            document.getElementById('clear').addEventListener('click', clearAll);
-            document.getElementById('copy').addEventListener('click', () => copyText(els.output.textContent));
-            els.input.addEventListener('input', run);
-            Object.values(els.checkboxes).forEach(cb => cb.addEventListener('change', run));
-            els.input.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') e.preventDefault();
-            });
+            tool.changed();
         }
 
-        init();
+        els.input.addEventListener('input', edited);
+        Object.values(els.checkboxes).forEach(cb => cb.addEventListener('change', edited));
+        document.getElementById('copy').addEventListener('click', () => copyText(els.output.textContent));
     </script>
 </body>
 </html>

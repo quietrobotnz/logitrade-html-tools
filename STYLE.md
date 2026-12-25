@@ -203,7 +203,7 @@ the row stacks at the breakpoint.
 
 `createTool()` works on one plain object, the tool's state. It calls `setState` straight away with
 the state from the URL, from saved work or from the sample, in that order. It returns `changed()`,
-which the tool calls after every change the user makes.
+which the tool calls after every change the user makes. That also clears a failed Share or Copy message.
 
 | Option | Meaning |
 |---|---|
@@ -217,7 +217,9 @@ which the tool calls after every change the user makes.
 | `validate(state)` | Optional. Checks saved work, and returns a good state or `null` |
 | `fromLegacy(text)` | Optional. Turns work saved in an older format into a state, or returns `null` |
 | `maxUrlLength` | Optional. 1,500 by default |
-| `liveUrl` | Optional. `false` keeps the state out of the address bar until Share is pressed. Use it for credentials |
+| `liveUrl` | Optional. `false` keeps the state out of the address bar until Share is pressed, and takes it out again at the next change. Use it for credentials |
+| `save` | Optional. `false` never saves the state, and deletes any saved before. Use it for credentials |
+| `shareWarning` | Optional. A sentence added to the message after Share |
 
 A tool that draws colours in JavaScript, such as a diagram, redraws on the document's `lookchange`
 event.

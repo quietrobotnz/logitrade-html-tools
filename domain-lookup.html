@@ -38,10 +38,9 @@
 
         .domain-error-label {
             margin: 0 0 0.25rem;
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
+            font-family: var(--ui);
+            font-size: 0.82rem;
+            font-weight: 600;
             color: var(--err-ink);
         }
 
@@ -117,10 +116,9 @@
         /* Micro labels, as tools.css styles label and th. */
         .domain-fact dt,
         .domain-subheading {
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
+            font-family: var(--ui);
+            font-size: 0.82rem;
+            font-weight: 600;
             color: var(--muted);
         }
 
@@ -131,10 +129,9 @@
         }
 
         .domain-contact dt {
+            font-family: var(--font);
             font-size: 0.9rem;
             font-weight: 400;
-            letter-spacing: 0;
-            text-transform: none;
         }
 
         .domain-relative {
@@ -453,6 +450,7 @@
 
     <div class="buttons">
         <button id="lookup" class="primary">Look up</button>
+        <span class="spacer"></span>
         <button id="share">Share URL</button>
         <button id="clear">Clear</button>
     </div>
@@ -475,14 +473,14 @@
         // ABOUTME: Domain Lookup — shows the registration record for a domain using RDAP, the successor to WHOIS.
         // ABOUTME: Finds the registered domain with the Public Suffix List and its RDAP server in IANA's list, asks the registry, then the registrar.
 
-        const STORAGE_KEY = 'domain-lookup-state';
+        const { createTool, showStatus, copyText } = Tools;
+
         const SERVERS_KEY = 'domain-lookup-servers';
         const SERVERS_URL = 'https://data.iana.org/rdap/dns.json';
         const SUFFIXES_KEY = 'domain-lookup-suffixes';
         const SUFFIXES_URL = 'https://publicsuffix.org/list/public_suffix_list.dat';
         const LIST_MAX_AGE_MS = 86400000;
         const MAX_TABS = 10;
-        const MAX_URL_LENGTH = 1500;
         const REQUEST_TIMEOUT_MS = 10000;
         const EXPIRY_WARNING_DAYS = 30;
         const COMPARE_CONCURRENCY = 3;
@@ -492,8 +490,7 @@
             lookup: document.getElementById('lookup'),
             tabs: document.getElementById('tabs'),
             compare: document.getElementById('compare'),
-            result: document.getElementById('result'),
-            status: document.getElementById('status')
+            result: document.getElementById('result')
         };
 
         // The open domains in tab order, each with its lookup status and result; `active` names the selected one,
@@ -504,46 +501,7 @@
             view: 'single'
         };
 
-        // ---- Status ----------------------------------------------------------
-        let statusTimer = null;
-
-        function showStatus(message, type) {
-            clearTimeout(statusTimer);
-            els.status.textContent = message;
-            els.status.className = 'status ' + (type || 'info');
-            // Errors stay up; everything else clears itself.
-            if (type !== 'error') statusTimer = setTimeout(clearStatus, 3000);
-        }
-
-        function clearStatus() {
-            clearTimeout(statusTimer);
-            els.status.textContent = '';
-            els.status.className = 'status';
-        }
-
-        // ---- Clipboard -------------------------------------------------------
-        function copyText(text) {
-            if (!text) {
-                showStatus('Nothing to copy', 'info');
-                return;
-            }
-            navigator.clipboard.writeText(text)
-                .then(() => showStatus('Copied to clipboard', 'success'))
-                // Never claim success we cannot confirm.
-                .catch(() => showStatus('Copy failed — select and copy manually', 'error'));
-        }
-
-        // ---- URL state -------------------------------------------------------
-        function buildQuery() {
-            if (!state.tabs.length) return '';
-            const params = new URLSearchParams();
-            params.set('domains', state.tabs.map(tab => tab.name).join(','));
-            if (state.view === 'compare') params.set('view', 'compare');
-            else if (state.active) params.set('active', state.active);
-            // Hostnames never contain commas, so the list can show them literally.
-            return params.toString().replace(/%2C/g, ',');
-        }
-
+        // ---- Links and saved work ----------------------------------------------
         // Validated tabs from untrusted values: bad names and duplicates dropped, cut at MAX_TABS,
         // `active` one of the domains (else the first). Null when no valid name is left.
         function validState(domainsText, active, view) {
@@ -557,68 +515,20 @@
             };
         }
 
-        function readQuery(search) {
-            const params = new URLSearchParams(search);
+        // A link that dropped entries says so, in place of "Loaded from URL".
+        function readLink(params) {
             if (!params.has('domains')) return null;
-            return validState(params.get('domains'), params.get('active'), params.get('view'));
+            const link = validState(params.get('domains'), params.get('active'), params.get('view'));
+            if (!link) history.replaceState({}, '', location.pathname);
+            const warning = link ? droppedMessage(parseInputList(params.get('domains'))) : 'No valid domains in this link';
+            if (warning) showStatus(warning, 'warning');
+            return link;
         }
 
-        function shareURL() {
-            const qs = buildQuery();
-            if (!qs) {
-                showStatus('Nothing to share', 'info');
-                return;
-            }
-            if (qs.length > MAX_URL_LENGTH) {
-                showStatus('URL too long to share', 'error');
-                return;
-            }
-            const url = location.origin + location.pathname + '?' + qs;
-            history.replaceState({}, '', '?' + qs);
-            navigator.clipboard.writeText(url)
-                .then(() => showStatus('URL copied to clipboard', 'success'))
-                .catch(() => showStatus('URL updated — copy from address bar', 'info'));
-        }
-
-        // ---- Persistence -----------------------------------------------------
-        // Saves the tabs to localStorage, and to the address bar when it already holds a shared set
-        // (the bare path once the set is empty or too long to share).
-        function saveState() {
-            if (location.search) {
-                const qs = buildQuery();
-                history.replaceState({}, '', qs && qs.length <= MAX_URL_LENGTH ? '?' + qs : location.pathname);
-            }
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    domains: state.tabs.map(tab => tab.name),
-                    active: state.active,
-                    view: state.view
-                }));
-            } catch (e) { /* private browsing, quota — not worth reporting */ }
-        }
-
-        function readStoredState() {
-            try {
-                const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-                if (stored && Array.isArray(stored.domains)) {
-                    const names = stored.domains.filter(name => typeof name === 'string');
-                    return validState(names.join(','), stored.active, stored.view);
-                }
-            } catch (e) { /* junk in storage counts as no saved state */ }
-            return null;
-        }
-
-        function clearAll() {
-            // Emptying the list also discards any lookup still in flight (see fetchTab).
-            state.tabs = [];
-            state.active = null;
-            state.view = 'single';
-            els.domain.value = '';
-            render();
-            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-            history.replaceState({}, '', location.pathname);
-            showStatus('Cleared', 'success');
-            els.domain.focus();
+        function readSaved(saved) {
+            if (!saved || !Array.isArray(saved.domains)) return null;
+            const names = saved.domains.filter(name => typeof name === 'string');
+            return validState(names.join(','), saved.active, saved.view);
         }
 
         // ---- Input -----------------------------------------------------------
@@ -2121,7 +2031,7 @@
             // While comparing, the domains join as columns and load alongside the others.
             if (state.view === 'compare') {
                 columnToReveal = target;
-                saveState();
+                tool.changed();
                 render();
                 revealColumn(target);
                 fetchCompareColumns();
@@ -2183,7 +2093,7 @@
             }
             state.active = name;
             state.view = 'single';
-            saveState();
+            tool.changed();
             render();
             fetchTab(name);
         }
@@ -2200,7 +2110,7 @@
             }
             // One tab is nothing to compare: show it on its own.
             if (state.tabs.length < 2) state.view = 'single';
-            saveState();
+            tool.changed();
             render();
             if (state.view === 'single') fetchTab(state.active);
             return index;
@@ -2210,7 +2120,7 @@
         function showCompare() {
             if (state.tabs.length < 2) return;
             state.view = 'compare';
-            saveState();
+            tool.changed();
             render();
             fetchCompareColumns();
         }
@@ -2293,7 +2203,7 @@
                     els.domain.value = readableName(result.name);
                 }
                 tab.name = result.name;
-                saveState();
+                tool.changed();
             }
             // An existing tab that is loading will store its own result.
             if (target === tab || target.status !== 'loading') {
@@ -2320,7 +2230,7 @@
                 showStatus(ip ? "IP addresses aren't supported — enter a domain such as example.com" : 'Enter a domain such as example.com', 'error');
                 return;
             }
-            clearStatus();
+            showStatus('');
             const refused = openDomains(parsed.names);
             const warning = refused ? MAX_TABS + ' domains open — close one to add another' : droppedMessage(parsed);
             if (warning) showStatus(warning, 'warning');
@@ -2354,30 +2264,17 @@
             if (rules && field.value === pasted) insert(name => registrableName(name, rules) || name, end);
         }
 
-        // Precedence: URL, then localStorage, then an empty page. Only the selected tab is fetched,
-        // or every tab in compare view. A link that dropped entries says so.
-        function restoreTabs() {
-            const params = new URLSearchParams(location.search);
-            const fromUrl = readQuery(location.search);
-            let warning = fromUrl ? droppedMessage(parseInputList(params.get('domains'))) : null;
-            if (params.has('domains') && !fromUrl) {
-                warning = 'No valid domains in this link';
-                history.replaceState({}, '', location.pathname);
-            }
-            const restored = fromUrl || readStoredState();
-            if (restored) {
-                state.tabs = restored.domains.map(name => ({ name: name, status: 'idle', result: null }));
-                if (restored.view === 'compare') {
-                    state.active = restored.active;
-                    showCompare();
-                } else {
-                    selectTab(restored.active);
-                }
-            } else {
-                els.domain.focus();
-            }
-            if (warning) showStatus(warning, 'warning');
-            else if (fromUrl) showStatus('Loaded from URL', 'info');
+        // Opens a set of tabs in place of the current ones, which also discards any lookup still in flight
+        // (see fetchTab). Only the selected tab is fetched, or every tab in compare view.
+        function openTabs({ domains, active, view }) {
+            state.tabs = domains.map(name => ({ name: name, status: 'idle', result: null }));
+            state.active = active;
+            state.view = view;
+            els.domain.value = active && view === 'single' ? readableName(active) : '';
+            render();
+            if (view === 'compare') fetchCompareColumns();
+            else if (active) fetchTab(active);
+            else els.domain.focus();
         }
 
         // Moves focus between tabs with the Left and Right arrow keys, wrapping at the ends, and to the
@@ -2397,25 +2294,45 @@
             buttons[targets[event.key]].focus();
         }
 
-        // ---- Init ------------------------------------------------------------
-        function init() {
-            els.lookup.addEventListener('click', run);
-            document.getElementById('share').addEventListener('click', shareURL);
-            document.getElementById('clear').addEventListener('click', clearAll);
-            els.compare.addEventListener('click', toggleCompare);
-            els.tabs.addEventListener('keydown', moveTabFocus);
-            window.addEventListener('resize', () => {
-                const card = els.result.querySelector('.domain-compare');
-                if (card) updateScrollFades(card);
-            });
-            els.domain.addEventListener('keydown', event => {
-                if (event.key === 'Enter') run();
-            });
-            els.domain.addEventListener('paste', pasteDomains);
-            restoreTabs();
-        }
+        // ---- State: sharing, saving and Clear --------------------------------
+        const NO_TABS = { domains: [], active: null, view: 'single' };
 
-        init();
+        const tool = createTool({
+            slug: 'domain-lookup',
+            sample: NO_TABS,
+            empty: NO_TABS,
+            getState: () => ({ domains: state.tabs.map(tab => tab.name), active: state.active, view: state.view }),
+            setState: openTabs,
+            toParams: ({ domains, active, view }) => ({
+                domains: domains.join(','),
+                active: view === 'compare' ? '' : active,
+                view: view === 'compare' ? view : ''
+            }),
+            fromParams: readLink,
+            validate: readSaved,
+            fromLegacy: text => {
+                try {
+                    return readSaved(JSON.parse(text));
+                } catch (e) {
+                    return null;
+                }
+            }
+        });
+        // The tabs of a link are saved at once, as if you had looked them up here.
+        if (state.tabs.length) tool.changed();
+
+        // ---- Events ----------------------------------------------------------
+        els.lookup.addEventListener('click', run);
+        els.compare.addEventListener('click', toggleCompare);
+        els.tabs.addEventListener('keydown', moveTabFocus);
+        window.addEventListener('resize', () => {
+            const card = els.result.querySelector('.domain-compare');
+            if (card) updateScrollFades(card);
+        });
+        els.domain.addEventListener('keydown', event => {
+            if (event.key === 'Enter') run();
+        });
+        els.domain.addEventListener('paste', pasteDomains);
     </script>
 </body>
 </html>
