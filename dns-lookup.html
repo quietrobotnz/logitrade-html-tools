@@ -4,723 +4,427 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DNS Lookup - tools.julianwyngaard.dev</title>
+    <link rel="stylesheet" href="tools.css">
+    <script src="tools.js"></script>
     <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 1rem;
-            line-height: 1.6;
-            color: #333;
-        }
-        h1 { margin-bottom: 0.5rem; }
-        .back-link {
-            display: inline-block;
-            margin-bottom: 1rem;
-            color: #0066cc;
-            text-decoration: none;
-        }
-        .back-link:hover { text-decoration: underline; }
-        button {
-            padding: 0.5rem 1rem;
-            font-size: 1rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            background: #f5f5f5;
-            cursor: pointer;
-        }
-        button:hover { background: #e5e5e5; }
-        button:disabled { opacity: 0.5; cursor: default; }
-        button.primary {
-            background: #0066cc;
-            color: white;
-            border-color: #0066cc;
-        }
-        button.primary:hover { background: #0055aa; }
-        .query-row {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 0.75rem;
-            flex-wrap: wrap;
-        }
-        #domain {
-            flex: 1;
-            min-width: 220px;
-            padding: 0.5rem 0.75rem;
-            font-size: 1rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-        #domain:focus, select:focus { outline: none; border-color: #0066cc; }
-        select {
-            padding: 0.5rem 0.75rem;
-            font-size: 1rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            background: #fff;
-        }
-        .field-label {
-            font-weight: 600;
+        .dns-lookup .dns-domain { flex: 1; min-width: 14rem; }
+
+        .dns-actions { display: flex; gap: 0.5rem; }
+
+        .dns-hint {
+            margin: 0 0 1rem;
             font-size: 0.85rem;
-            color: #555;
-            margin-bottom: 0.25rem;
+            color: var(--muted);
+            overflow-wrap: anywhere;
         }
-        .resolver-toggle {
+        .dns-hint:empty { display: none; }
+
+        .dns-recent {
             display: flex;
-            gap: 0;
-            margin-bottom: 0.75rem;
-        }
-        .resolver-toggle button {
-            border-radius: 0;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.1rem;
-            padding: 0.4rem 0.5rem;
-            line-height: 1.2;
-        }
-        .resolver-toggle button:first-child { border-radius: 4px 0 0 4px; }
-        .resolver-toggle button:last-child { border-radius: 0 4px 4px 0; }
-        .resolver-toggle button:not(:last-child) { border-right: none; }
-        .resolver-toggle button.active {
-            background: #0066cc;
-            color: white;
-            border-color: #0066cc;
-        }
-        .resolver-toggle .ip { font-weight: 600; font-size: 0.95rem; }
-        .resolver-toggle .desc { font-size: 0.7rem; opacity: 0.85; }
-        .options-row {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
             flex-wrap: wrap;
-            margin-bottom: 0.75rem;
-            font-size: 0.9rem;
-            color: #555;
-        }
-        .options-row label {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
-            cursor: pointer;
-        }
-        .buttons {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-        }
-        .hint {
-            font-size: 0.85rem;
-            color: #555;
-            margin-bottom: 0.75rem;
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-        }
-        .hint:empty { display: none; }
-        .status {
-            margin: 0.75rem 0;
-            padding: 0.5rem;
-            border-radius: 4px;
-            font-size: 0.9rem;
-        }
-        .status.success { background: #d4edda; color: #155724; }
-        .status.error { background: #f8d7da; color: #721c24; }
-        .status.info { background: #e7f3ff; color: #004085; }
-        .status:empty { display: none; }
-        .history { margin-bottom: 1rem; }
-        .history-label {
-            font-size: 0.8rem;
-            color: #777;
-            margin-bottom: 0.35rem;
-        }
-        .chips { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-        .chip {
-            padding: 0.25rem 0.6rem;
-            font-size: 0.8rem;
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-            background: #f0f4f8;
-            border: 1px solid #d6e0ea;
-            border-radius: 999px;
-            cursor: pointer;
-            color: #0066cc;
-        }
-        .chip:hover { background: #e2ecf5; }
-        .card {
-            border: 1px solid #e0e0e0;
-            border-radius: 6px;
-            margin-bottom: 1rem;
-            overflow: hidden;
-        }
-        .card-header {
-            display: flex;
             align-items: center;
             gap: 0.5rem;
-            flex-wrap: wrap;
-            padding: 0.5rem 0.75rem;
-            background: #f7f9fb;
-            border-bottom: 1px solid #e0e0e0;
-            font-size: 0.9rem;
+            margin-bottom: 1rem;
         }
-        .card-header .name {
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-            font-weight: 600;
-            word-break: break-all;
-        }
-        .type {
-            background: #0066cc;
-            color: #fff;
-            padding: 0.05rem 0.4rem;
-            border-radius: 4px;
-            font-size: 0.8rem;
-        }
-        .card-header .resolver { color: #777; font-size: 0.8rem; }
-        .card-header .spacer { flex: 1; }
-        .badge {
-            padding: 0.05rem 0.45rem;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
-        .badge.ok { background: #d4edda; color: #155724; }
-        .badge.err { background: #f8d7da; color: #721c24; }
-        .badge.warn { background: #fff3cd; color: #856404; }
-        .badge.dnssec { background: #e7f3ff; color: #004085; }
-        table { width: 100%; border-collapse: collapse; }
-        td, th {
-            text-align: left;
-            padding: 0.4rem 0.75rem;
-            border-bottom: 1px solid #f0f0f0;
-            vertical-align: top;
-            font-size: 0.9rem;
-        }
-        th { font-size: 0.75rem; color: #777; text-transform: uppercase; letter-spacing: 0.03em; }
-        tr:last-child td { border-bottom: none; }
-        td.data {
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-            word-break: break-all;
-            width: 100%;
-        }
-        td.ttl { white-space: nowrap; color: #555; font-size: 0.85rem; }
-        td.copy { text-align: right; }
-        td.copy button { padding: 0.15rem 0.5rem; font-size: 0.75rem; }
-        .empty-msg { padding: 0.75rem; color: #777; font-size: 0.9rem; }
-        footer {
-            margin-top: 2rem;
-            padding-top: 1rem;
-            border-top: 1px solid #eee;
-            color: #666;
-            font-size: 0.9rem;
-        }
-        @media (max-width: 600px) {
-            .resolver-toggle .desc { font-size: 0.62rem; }
+        .dns-recent[hidden] { display: none; }
+        .dns-recent > div { display: contents; }
+        .dns-recent .chip { max-width: 100%; overflow-wrap: anywhere; }
+
+        .dns-name { min-width: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+
+        .dns-note { font-weight: 400; color: var(--muted); }
+
+        .dns-results table { table-layout: fixed; }
+        .dns-results td { font-family: var(--mono); font-size: 0.85rem; vertical-align: baseline; overflow-wrap: anywhere; }
+        .dns-results td .badge { margin-right: 0.5rem; }
+        .dns-results .dns-ttl { width: 10rem; color: var(--muted); }
+        .dns-results .dns-copy { width: 5rem; text-align: right; }
+        .dns-results th:first-child { width: 28%; }
+
+        /* On a phone each record is two lines: name and lifetime, then value and Copy. */
+        @media (max-width: 640px) {
+            .dns-resolver-note { display: block; font-size: 0.8rem; }
+            .dns-actions button { flex: 1; white-space: nowrap; }
+            .dns-results thead { display: none; }
+            .dns-results tr {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: center;
+                gap: 0.25rem 0.75rem;
+                padding: 0.5rem 0.75rem;
+                border-bottom: 1px solid var(--line);
+            }
+            .dns-results tr:last-child { border-bottom: none; }
+            .dns-results td { padding: 0; border: none; }
+            .dns-results td:first-child { color: var(--muted); }
+            .dns-results .dns-ttl,
+            .dns-results .dns-copy { width: auto; }
         }
     </style>
 </head>
 <body>
-    <a href="index.html" class="back-link">&larr; All Tools</a>
+    <site-header></site-header>
     <h1>DNS Lookup</h1>
-    <p>Look up DNS records via Cloudflare's DNS-over-HTTPS API. All queries run in your browser.</p>
-
-    <div class="query-row">
-        <input id="domain" type="text" placeholder="example.com or an IP address" autocomplete="off" spellcheck="false">
-        <select id="type" aria-label="Record type"></select>
-    </div>
-
-    <div class="field-label">Resolver</div>
-    <div class="resolver-toggle" id="resolver-toggle"></div>
-
-    <div class="options-row">
-        <label title="Disable DNSSEC validation"><input type="checkbox" id="cd"> CD <span style="color:#999">(skip validation)</span></label>
-        <label title="Request DNSSEC records"><input type="checkbox" id="do"> DO <span style="color:#999">(request DNSSEC)</span></label>
-    </div>
+    <p class="lede">Enter a domain or an IP address to see its DNS records. Your browser asks Cloudflare directly.</p>
 
     <div class="buttons">
-        <button class="primary" id="btn-lookup">Look up</button>
-        <button id="btn-all">Query all types</button>
-        <button id="btn-share">Share URL</button>
-        <button id="btn-clear">Clear</button>
+        <div id="resolvers" class="segmented" role="group" aria-label="Resolver"></div>
+        <span class="spacer"></span>
+        <button id="share">Share URL</button>
+        <button id="clear">Clear</button>
     </div>
 
-    <div class="hint" id="hint"></div>
-    <div id="status" class="status"></div>
+    <main class="dns-lookup">
+        <div class="field-row">
+            <div class="field dns-domain">
+                <label for="domain">Domain or IP address</label>
+                <input id="domain" type="text" placeholder="example.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+            </div>
+            <div class="field">
+                <label for="type">Record type</label>
+                <select id="type"></select>
+            </div>
+            <div class="dns-actions">
+                <button id="lookup" class="primary">Look up</button>
+                <button id="lookup-all">Query all types</button>
+            </div>
+        </div>
+        <div class="field-row">
+            <label class="inline"><input type="checkbox" id="cd"> CD <span class="dns-note">(skip DNSSEC validation)</span></label>
+            <label class="inline"><input type="checkbox" id="do"> DO <span class="dns-note">(request DNSSEC records)</span></label>
+        </div>
 
-    <div class="history" id="history" style="display:none">
-        <div class="history-label">Recent lookups</div>
-        <div class="chips" id="chips"></div>
-    </div>
+        <div id="history" class="dns-recent" hidden>
+            <span class="dns-note">Recent</span>
+            <div id="chips"></div>
+        </div>
 
-    <div id="results"></div>
+        <p id="hint" class="dns-hint"></p>
+        <div id="results" class="dns-results"></div>
+    </main>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
 
     <footer>
         <a href="index.html">tools.julianwyngaard.dev</a> |
+        <a href="domain-lookup.html">Domain Lookup</a> |
         <a href="https://github.com/quietrobotnz/logitrade-html-tools">Source</a>
     </footer>
 
     <script>
-        // ABOUTME: DNS lookup tool querying Cloudflare DNS-over-HTTPS (JSON API) client-side
-        // ABOUTME: Supports record types, three Cloudflare resolvers, DNSSEC flags, reverse DNS, share URL and history
+        // ABOUTME: DNS lookup for ten record types, reverse lookups and three Cloudflare resolvers.
+        // ABOUTME: Asks Cloudflare's DNS-over-HTTPS JSON API from the browser; tools.js handles sharing and saving.
 
-        const STORAGE_KEY = 'dns-lookup-history';
+        const { createTool, showStatus, copyText } = Tools;
+
+        const HISTORY_KEY = 'dns-lookup-history';
         const MAX_HISTORY = 10;
 
         const RESOLVERS = {
-            '1.1.1.1': { endpoint: 'https://cloudflare-dns.com/dns-query', desc: 'No filtering' },
-            '1.1.1.2': { endpoint: 'https://security.cloudflare-dns.com/dns-query', desc: 'Blocks malware' },
-            '1.1.1.3': { endpoint: 'https://family.cloudflare-dns.com/dns-query', desc: 'Blocks malware + adult' }
+            '1.1.1.1': { endpoint: 'https://cloudflare-dns.com/dns-query', note: 'No filtering' },
+            '1.1.1.2': { endpoint: 'https://security.cloudflare-dns.com/dns-query', note: 'Blocks malware' },
+            '1.1.1.3': { endpoint: 'https://family.cloudflare-dns.com/dns-query', note: 'Blocks malware + adult' }
         };
-
         const RECORD_TYPES = ['A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA', 'CAA', 'SRV', 'PTR'];
-
-        const TYPE_NUM = {
-            A: 1, NS: 2, CNAME: 5, SOA: 6, PTR: 12, MX: 15, TXT: 16, AAAA: 28, SRV: 33, CAA: 257,
-            DS: 43, RRSIG: 46, NSEC: 47, DNSKEY: 48
+        const TYPE_NAMES = {
+            1: 'A', 2: 'NS', 5: 'CNAME', 6: 'SOA', 12: 'PTR', 15: 'MX', 16: 'TXT', 28: 'AAAA', 33: 'SRV',
+            43: 'DS', 46: 'RRSIG', 47: 'NSEC', 48: 'DNSKEY', 257: 'CAA'
         };
-        const NUM_TYPE = Object.fromEntries(Object.entries(TYPE_NUM).map(([k, v]) => [v, k]));
+        const REPLY_CODES = ['NOERROR', 'FORMERR', 'SERVFAIL', 'NXDOMAIN', 'NOTIMP', 'REFUSED'];
+        const NO_LOOKUP = { domain: '', type: 'A', resolver: '1.1.1.1', cd: false, do: false };
 
-        const RCODES = { 0: 'NOERROR', 1: 'FORMERR', 2: 'SERVFAIL', 3: 'NXDOMAIN', 4: 'NOTIMP', 5: 'REFUSED' };
+        const $ = id => document.getElementById(id);
+        const domainInput = $('domain');
+        const typeSelect = $('type');
+        const results = $('results');
 
-        // --- DnsLookup: pure helpers (no DOM, no network) ---
-        const DnsLookup = {
-            typeNumberToName(n) {
-                return NUM_TYPE[n] || ('TYPE' + n);
-            },
-            rcodeToName(status) {
-                return RCODES[status] != null ? RCODES[status] : ('RCODE' + status);
-            },
-            formatTTL(seconds) {
-                if (seconds == null) return '';
-                if (seconds < 60) return seconds + ' (' + seconds + 's)';
-                const units = [['d', 86400], ['h', 3600], ['m', 60], ['s', 1]];
-                let rem = seconds;
-                const parts = [];
-                for (const [label, size] of units) {
-                    if (rem >= size) {
-                        parts.push(Math.floor(rem / size) + label);
-                        rem %= size;
-                    }
-                }
-                return seconds + ' (' + parts.slice(0, 2).join(' ') + ')';
-            },
-            isIPv4(s) {
-                const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
-                return !!m && m.slice(1).every(o => Number(o) <= 255);
-            },
-            isIPv6(s) {
-                if (s.indexOf(':') === -1) return false;
-                if (!/^[0-9a-fA-F:]+$/.test(s)) return false;
-                const dbl = s.split('::');
-                if (dbl.length > 2) return false;
-                const groups = dbl.length === 2
-                    ? dbl[0].split(':').filter(Boolean).concat(dbl[1].split(':').filter(Boolean))
-                    : s.split(':');
-                if (dbl.length === 1 && groups.length !== 8) return false;
-                if (dbl.length === 2 && groups.length > 7) return false;
-                return groups.every(g => g === '' || /^[0-9a-fA-F]{1,4}$/.test(g));
-            },
-            isIpAddress(s) {
-                return this.isIPv4(s) || this.isIPv6(s);
-            },
-            expandIPv6(ip) {
-                const dbl = ip.split('::');
-                let groups;
-                if (dbl.length === 1) {
-                    groups = ip.split(':');
-                } else {
-                    const left = dbl[0] ? dbl[0].split(':') : [];
-                    const right = dbl[1] ? dbl[1].split(':') : [];
-                    const fill = new Array(8 - left.length - right.length).fill('0');
-                    groups = left.concat(fill, right);
-                }
-                return groups.map(g => g.padStart(4, '0')).join('');
-            },
-            reverseDnsName(ip) {
-                if (this.isIPv4(ip)) {
-                    return ip.split('.').reverse().join('.') + '.in-addr.arpa';
-                }
-                if (this.isIPv6(ip)) {
-                    return this.expandIPv6(ip).split('').reverse().join('.') + '.ip6.arpa';
-                }
-                return ip;
-            },
-            stripTxtQuotes(data) {
-                if (typeof data !== 'string') return data;
-                const m = /^"([\s\S]*)"$/.exec(data);
-                return m ? m[1].replace(/\\"/g, '"') : data;
-            },
-            formatData(typeName, data) {
-                return typeName === 'TXT' ? this.stripTxtQuotes(data) : data;
+        let resolver = NO_LOOKUP.resolver;
+        let allTypes = false;   // the last lookup was "Query all types"
+        let latestLookup = 0;   // so that a slow reply can tell it has been replaced
+
+        // ---- Names and values ------------------------------------------------
+        function isIPv4(text) {
+            return /^\d{1,3}(\.\d{1,3}){3}$/.test(text) && text.split('.').every(part => Number(part) <= 255);
+        }
+
+        // The 32 hex digits of an IPv6 address, or null.
+        function ipv6Digits(text) {
+            const halves = text.split('::');
+            const [left, right = []] = halves.map(half => half ? half.split(':') : []);
+            const missing = 8 - left.length - right.length;
+            if (halves.length === 1 ? missing !== 0 : halves.length > 2 || missing < 1) return null;
+            const groups = [...left, ...Array(missing).fill('0'), ...right];
+            if (!groups.every(group => /^[0-9a-f]{1,4}$/i.test(group))) return null;
+            return groups.map(group => group.padStart(4, '0')).join('');
+        }
+
+        // The name that holds an IP address's PTR record, or null for anything else.
+        function reverseName(text) {
+            if (isIPv4(text)) return text.split('.').reverse().join('.') + '.in-addr.arpa';
+            const digits = ipv6Digits(text);
+            return digits && [...digits].reverse().join('.') + '.ip6.arpa';
+        }
+
+        // 5400 becomes "5400 (1h 30m)": the two largest units.
+        function formatTTL(seconds) {
+            const parts = [];
+            let left = seconds;
+            for (const [unit, size] of [['d', 86400], ['h', 3600], ['m', 60], ['s', 1]]) {
+                if (left >= size) parts.push(Math.floor(left / size) + unit);
+                left %= size;
             }
-        };
-
-        // --- DOM references ---
-        const domainInput = document.getElementById('domain');
-        const typeSelect = document.getElementById('type');
-        const resolverToggle = document.getElementById('resolver-toggle');
-        const cdInput = document.getElementById('cd');
-        const doInput = document.getElementById('do');
-        const hintEl = document.getElementById('hint');
-        const statusEl = document.getElementById('status');
-        const resultsEl = document.getElementById('results');
-        const historyEl = document.getElementById('history');
-        const chipsEl = document.getElementById('chips');
-        const btnLookup = document.getElementById('btn-lookup');
-        const btnAll = document.getElementById('btn-all');
-        const btnShare = document.getElementById('btn-share');
-        const btnClear = document.getElementById('btn-clear');
-
-        let resolver = '1.1.1.1';
-
-        // --- Build static controls ---
-        for (const t of RECORD_TYPES) {
-            const opt = document.createElement('option');
-            opt.value = t;
-            opt.textContent = t;
-            typeSelect.appendChild(opt);
+            return `${seconds} (${parts.slice(0, 2).join(' ') || '0s'})`;
         }
 
-        for (const key of Object.keys(RESOLVERS)) {
-            const btn = document.createElement('button');
-            btn.dataset.resolver = key;
-            const ip = document.createElement('span');
-            ip.className = 'ip';
-            ip.textContent = key;
-            const desc = document.createElement('span');
-            desc.className = 'desc';
-            desc.textContent = RESOLVERS[key].desc;
-            btn.append(ip, desc);
-            btn.addEventListener('click', () => setResolver(key));
-            resolverToggle.appendChild(btn);
+        // DNS sends text as quoted pieces of up to 255 characters: "first" "second".
+        function joinText(data) {
+            if (!/^"(?:[^"\\]|\\.)*"(?:\s*"(?:[^"\\]|\\.)*")*$/s.test(data)) return data;
+            return data.match(/"(?:[^"\\]|\\.)*"/gs)
+                .map(piece => piece.slice(1, -1).replace(/\\(["\\])/g, '$1'))
+                .join('');
         }
 
-        function setResolver(key) {
-            resolver = key;
-            for (const btn of resolverToggle.children) {
-                btn.className = btn.dataset.resolver === key ? 'active' : '';
+        // ---- Results ---------------------------------------------------------
+        function element(tag, className = '', ...children) {
+            const el = document.createElement(tag);
+            el.className = className;
+            el.append(...children);
+            return el;
+        }
+
+        function card(name, type, resolverName, badges, content) {
+            return element('section', 'card',
+                element('div', 'card-header',
+                    element('span', 'dns-name', name),
+                    element('span', 'badge info', type),
+                    element('span', 'dns-note', resolverName),
+                    element('span', 'spacer'),
+                    ...badges),
+                content);
+        }
+
+        function recordRow(record, askedType) {
+            const type = TYPE_NAMES[record.type] || 'TYPE' + record.type;
+            const value = type === 'TXT' ? joinText(record.data) : record.data;
+            const copy = element('button', 'small', 'Copy');
+            copy.addEventListener('click', () => copyText(value));
+            // An alias on the way to the answer is labelled with its own type.
+            const label = type === askedType ? [] : [element('span', 'badge info', type)];
+            return element('tr', '',
+                element('td', '', record.name),
+                element('td', 'dns-ttl', formatTTL(record.TTL)),
+                element('td', '', ...label, value),
+                element('td', 'dns-copy', copy));
+        }
+
+        function replyCard(name, type, resolverName, reply) {
+            const code = REPLY_CODES[reply.Status] || 'RCODE' + reply.Status;
+            const badges = [element('span', reply.Status === 0 ? 'badge ok' : 'badge err', code)];
+            if (reply.AD) badges.push(element('span', 'badge info', 'DNSSEC'));
+
+            const records = reply.Answer || [];
+            if (!records.length) {
+                return card(name, type, resolverName, badges, element('div', 'card-body', reply.Status === 0
+                    ? `No ${type} records found for this name.`
+                    : `No records — resolver returned ${code}.`));
             }
-        }
-        setResolver('1.1.1.1');
-
-        function showStatus(message, type) {
-            statusEl.textContent = message;
-            statusEl.className = 'status ' + type;
-            if (type === 'success' || type === 'info') {
-                setTimeout(() => {
-                    if (statusEl.textContent === message) {
-                        statusEl.textContent = '';
-                        statusEl.className = 'status';
-                    }
-                }, 3000);
-            }
+            const heading = element('tr', '', ...['Name', 'TTL', 'Data', ''].map(text => element('th', '', text)));
+            heading.cells[1].className = 'dns-ttl';
+            heading.cells[3].className = 'dns-copy';
+            return card(name, type, resolverName, badges, element('table', '',
+                element('thead', '', heading),
+                element('tbody', '', ...records.map(record => recordRow(record, type)))));
         }
 
-        function setLoading(on) {
-            btnLookup.disabled = on;
-            btnAll.disabled = on;
+        function errorCard(name, type, error) {
+            return card(name, type, '', [element('span', 'badge err', 'ERROR')], element('div', 'card-body',
+                `Request failed: ${error.message}. The resolver may be blocked by a browser extension, or you may be offline.`));
         }
 
-        // --- Network ---
-        async function dohQuery(name, type) {
+        // ---- Lookups ---------------------------------------------------------
+        async function ask(name, type) {
             const params = new URLSearchParams({ name, type });
-            if (cdInput.checked) params.set('cd', '1');
-            if (doInput.checked) params.set('do', '1');
-            const url = RESOLVERS[resolver].endpoint + '?' + params.toString();
-            const res = await fetch(url, { headers: { accept: 'application/dns-json' } });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
+            if ($('cd').checked) params.set('cd', '1');
+            if ($('do').checked) params.set('do', '1');
+            const response = await fetch(RESOLVERS[resolver].endpoint + '?' + params, { headers: { accept: 'application/dns-json' } });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
         }
 
-        // --- Rendering ---
-        function statusBadge(status) {
-            const name = DnsLookup.rcodeToName(status);
-            const span = document.createElement('span');
-            span.textContent = name;
-            span.className = 'badge ' + (status === 0 ? 'ok' : 'err');
-            return span;
+        // Empties the results, and drops any lookup still running.
+        function clearResults() {
+            latestLookup++;
+            results.replaceChildren();
+            $('hint').textContent = '';
+            setBusy(false);
         }
 
-        function copyButton(value) {
-            const btn = document.createElement('button');
-            btn.textContent = 'Copy';
-            btn.addEventListener('click', () => {
-                navigator.clipboard.writeText(value).then(
-                    () => showStatus('Copied', 'success'),
-                    () => showStatus('Copy failed', 'error')
-                );
-            });
-            return btn;
+        function setBusy(busy) {
+            $('lookup').disabled = busy;
+            $('lookup-all').disabled = busy;
         }
 
-        function renderCard(queryName, typeName, data) {
-            const card = document.createElement('div');
-            card.className = 'card';
-
-            const header = document.createElement('div');
-            header.className = 'card-header';
-            const nameEl = document.createElement('span');
-            nameEl.className = 'name';
-            nameEl.textContent = queryName;
-            const typeEl = document.createElement('span');
-            typeEl.className = 'type';
-            typeEl.textContent = typeName;
-            const resEl = document.createElement('span');
-            resEl.className = 'resolver';
-            resEl.textContent = resolver;
-            const spacer = document.createElement('span');
-            spacer.className = 'spacer';
-            header.append(nameEl, typeEl, resEl, spacer, statusBadge(data.Status));
-            if (data.AD) {
-                const ad = document.createElement('span');
-                ad.className = 'badge dnssec';
-                ad.textContent = '🔒 DNSSEC';
-                header.appendChild(ad);
-            }
-            card.appendChild(header);
-
-            const answers = Array.isArray(data.Answer) ? data.Answer : [];
-            if (answers.length === 0) {
-                const msg = document.createElement('div');
-                msg.className = 'empty-msg';
-                const rcode = DnsLookup.rcodeToName(data.Status);
-                msg.textContent = data.Status === 0
-                    ? 'No ' + typeName + ' records found for this name.'
-                    : 'No records — resolver returned ' + rcode + '.';
-                card.appendChild(msg);
-                return card;
-            }
-
-            const table = document.createElement('table');
-            const thead = document.createElement('tr');
-            for (const h of ['Name', 'TTL', 'Data', '']) {
-                const th = document.createElement('th');
-                th.textContent = h;
-                thead.appendChild(th);
-            }
-            table.appendChild(thead);
-
-            for (const ans of answers) {
-                const tr = document.createElement('tr');
-                const ansType = DnsLookup.typeNumberToName(ans.type);
-                const display = DnsLookup.formatData(ansType, ans.data);
-
-                const nameTd = document.createElement('td');
-                nameTd.textContent = ans.name;
-                const ttlTd = document.createElement('td');
-                ttlTd.className = 'ttl';
-                ttlTd.textContent = DnsLookup.formatTTL(ans.TTL);
-                const dataTd = document.createElement('td');
-                dataTd.className = 'data';
-                if (ansType !== typeName) {
-                    const tag = document.createElement('span');
-                    tag.className = 'type';
-                    tag.textContent = ansType;
-                    tag.style.marginRight = '0.4rem';
-                    dataTd.appendChild(tag);
-                }
-                dataTd.appendChild(document.createTextNode(display));
-                const copyTd = document.createElement('td');
-                copyTd.className = 'copy';
-                copyTd.appendChild(copyButton(display));
-
-                tr.append(nameTd, ttlTd, dataTd, copyTd);
-                table.appendChild(tr);
-            }
-            card.appendChild(table);
-            return card;
-        }
-
-        function renderError(queryName, typeName, err) {
-            const card = document.createElement('div');
-            card.className = 'card';
-            const header = document.createElement('div');
-            header.className = 'card-header';
-            const nameEl = document.createElement('span');
-            nameEl.className = 'name';
-            nameEl.textContent = queryName;
-            const typeEl = document.createElement('span');
-            typeEl.className = 'type';
-            typeEl.textContent = typeName;
-            const spacer = document.createElement('span');
-            spacer.className = 'spacer';
-            const badge = document.createElement('span');
-            badge.className = 'badge err';
-            badge.textContent = 'ERROR';
-            header.append(nameEl, typeEl, spacer, badge);
-            card.appendChild(header);
-            const msg = document.createElement('div');
-            msg.className = 'empty-msg';
-            msg.textContent = 'Request failed: ' + err.message + '. The resolver may be blocked by a browser extension, or you may be offline.';
-            card.appendChild(msg);
-            return card;
-        }
-
-        // --- Lookup orchestration ---
-        async function runQueries(types, queryName, displayName, onlyWithAnswers) {
-            setLoading(true);
-            resultsEl.textContent = '';
-            showStatus('Looking up ' + displayName + '…', 'info');
-            try {
-                const settled = await Promise.allSettled(
-                    types.map(t => dohQuery(queryName, t).then(data => ({ t, data })))
-                );
-                let rendered = 0;
-                for (let i = 0; i < settled.length; i++) {
-                    const typeName = types[i];
-                    const s = settled[i];
-                    if (s.status === 'rejected') {
-                        resultsEl.appendChild(renderError(queryName, typeName, s.reason));
-                        rendered++;
-                        continue;
-                    }
-                    const data = s.value.data;
-                    const hasAnswers = Array.isArray(data.Answer) && data.Answer.length > 0;
-                    if (onlyWithAnswers && !hasAnswers) continue;
-                    resultsEl.appendChild(renderCard(queryName, typeName, data));
-                    rendered++;
-                }
-                if (rendered === 0) {
-                    showStatus('No records found for any type.', 'info');
-                } else {
-                    statusEl.textContent = '';
-                    statusEl.className = 'status';
-                }
-            } catch (e) {
-                showStatus('Lookup failed: ' + e.message, 'error');
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        function resolveTarget(raw) {
-            if (DnsLookup.isIpAddress(raw)) {
-                const reverse = DnsLookup.reverseDnsName(raw);
+        async function lookUp() {
+            const domain = domainInput.value.trim();
+            const reverse = reverseName(domain);
+            clearResults();
+            if (reverse) {
+                allTypes = false;
                 typeSelect.value = 'PTR';
-                hintEl.textContent = 'Reverse lookup: ' + raw + ' → ' + reverse;
-                return { queryName: reverse, type: 'PTR', display: raw };
+                $('hint').textContent = `Reverse lookup: ${domain} → ${reverse}`;
             }
-            hintEl.textContent = '';
-            return { queryName: raw, type: typeSelect.value, display: raw };
+            remember({ domain, type: allTypes ? 'ALL' : typeSelect.value, resolver });
+
+            const name = reverse || domain;
+            const types = allTypes ? RECORD_TYPES.filter(type => type !== 'PTR') : [typeSelect.value];
+            const [id, onlyFound, asked] = [latestLookup, allTypes, resolver];
+            setBusy(true);
+            showStatus(`Looking up ${domain}…`);
+            const cards = await Promise.all(types.map(async type => {
+                try {
+                    const reply = await ask(name, type);
+                    return onlyFound && !reply.Answer?.length ? null : replyCard(name, type, asked, reply);
+                } catch (e) {
+                    return errorCard(name, type, e);
+                }
+            }));
+            if (id !== latestLookup) return;
+
+            const found = cards.filter(Boolean);
+            results.append(...found);
+            showStatus(found.length ? '' : 'No records found for any type.');
+            setBusy(false);
         }
 
-        async function doLookup() {
-            const raw = domainInput.value.trim();
-            if (!raw) { showStatus('Enter a domain or IP address', 'error'); return; }
-            const target = resolveTarget(raw);
-            addHistory(raw, target.type);
-            await runQueries([target.type], target.queryName, target.display, false);
-        }
+        // ---- Recent lookups --------------------------------------------------
+        const isType = type => type === 'ALL' || RECORD_TYPES.includes(type);
+        const isResolver = name => Object.hasOwn(RESOLVERS, name);
 
-        async function doLookupAll() {
-            const raw = domainInput.value.trim();
-            if (!raw) { showStatus('Enter a domain or IP address', 'error'); return; }
-            if (DnsLookup.isIpAddress(raw)) { return doLookup(); }
-            hintEl.textContent = '';
-            const types = RECORD_TYPES.filter(t => t !== 'PTR');
-            addHistory(raw, 'ALL');
-            await runQueries(types, raw, raw, true);
-        }
-
-        // --- History ---
-        function loadHistory() {
+        function readHistory() {
             try {
-                const stored = localStorage.getItem(STORAGE_KEY);
-                return stored ? JSON.parse(stored) : [];
-            } catch (e) { return []; }
+                return JSON.parse(localStorage.getItem(HISTORY_KEY))
+                    .filter(item => item && typeof item.domain === 'string' && isType(item.type) && isResolver(item.resolver));
+            } catch (e) {
+                return []; // none yet, damaged or blocked
+            }
         }
 
-        function addHistory(domain, type) {
-            let items = loadHistory();
-            const entry = { domain, type, resolver };
-            const key = domain + '|' + type + '|' + resolver;
-            items = items.filter(i => (i.domain + '|' + i.type + '|' + i.resolver) !== key);
-            items.unshift(entry);
-            items = items.slice(0, MAX_HISTORY);
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
-            renderHistory(items);
+        function remember(lookup) {
+            const key = item => [item.domain, item.type, item.resolver].join('|');
+            const items = [lookup, ...readHistory().filter(item => key(item) !== key(lookup))].slice(0, MAX_HISTORY);
+            try { localStorage.setItem(HISTORY_KEY, JSON.stringify(items)); } catch (e) { /* not worth reporting */ }
+            showHistory(items);
         }
 
-        function renderHistory(items) {
-            items = items || loadHistory();
-            chipsEl.textContent = '';
-            if (items.length === 0) { historyEl.style.display = 'none'; return; }
-            historyEl.style.display = '';
-            for (const item of items) {
-                const chip = document.createElement('button');
-                chip.className = 'chip';
-                chip.textContent = item.domain + ' · ' + item.type;
+        function showHistory(items) {
+            $('history').hidden = !items.length;
+            $('chips').replaceChildren(...items.map(item => {
+                const chip = element('button', 'chip', `${item.domain} · ${item.type}`);
                 chip.addEventListener('click', () => {
                     domainInput.value = item.domain;
-                    if (RESOLVERS[item.resolver]) setResolver(item.resolver);
-                    if (item.type === 'ALL') {
-                        doLookupAll();
-                    } else {
-                        typeSelect.value = item.type;
-                        doLookup();
-                    }
+                    setResolver(item.resolver);
+                    setType(item.type);
+                    lookUp();
+                    tool.changed();
                 });
-                chipsEl.appendChild(chip);
+                return chip;
+            }));
+        }
+
+        // ---- Controls --------------------------------------------------------
+        function setResolver(name) {
+            resolver = name;
+            for (const button of $('resolvers').children) {
+                const active = button.dataset.resolver === name;
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-pressed', active);
             }
         }
 
-        // --- Share / clear ---
-        function shareURL() {
-            const raw = domainInput.value.trim();
-            if (!raw) { showStatus('Nothing to share', 'error'); return; }
-            const params = new URLSearchParams();
-            params.set('domain', raw);
-            params.set('type', typeSelect.value);
-            params.set('resolver', resolver);
-            if (cdInput.checked) params.set('cd', '1');
-            if (doInput.checked) params.set('do', '1');
-            const qs = params.toString();
-            const url = window.location.origin + window.location.pathname + '?' + qs;
-            window.history.replaceState({}, '', '?' + qs);
-            navigator.clipboard.writeText(url).then(
-                () => showStatus('URL copied to clipboard', 'success'),
-                () => showStatus('URL updated - copy from address bar', 'info')
-            );
+        function setType(type) {
+            allTypes = type === 'ALL';
+            if (!allTypes) typeSelect.value = type;
         }
 
-        function clearAll() {
-            domainInput.value = '';
-            resultsEl.textContent = '';
-            hintEl.textContent = '';
-            statusEl.textContent = '';
-            statusEl.className = 'status';
-            cdInput.checked = false;
-            doInput.checked = false;
-            window.history.replaceState({}, '', window.location.pathname);
-            domainInput.focus();
+        typeSelect.append(...RECORD_TYPES.map(type => new Option(type)));
+
+        $('resolvers').append(...Object.entries(RESOLVERS).map(([name, { note }]) => {
+            const button = element('button', '', name + ' ', element('span', 'dns-resolver-note', note));
+            button.dataset.resolver = name;
+            button.addEventListener('click', () => {
+                setResolver(name);
+                tool.changed();
+            });
+            return button;
+        }));
+
+        showHistory(readHistory());
+
+        // ---- State: sharing, saving and Clear --------------------------------
+        // Unknown settings fall back to the usual ones.
+        function validState(state) {
+            return {
+                domain: state.domain,
+                type: isType(state.type) ? state.type : NO_LOOKUP.type,
+                resolver: isResolver(state.resolver) ? state.resolver : NO_LOOKUP.resolver,
+                cd: state.cd === true,
+                do: state.do === true
+            };
         }
 
-        // --- Events ---
-        btnLookup.addEventListener('click', doLookup);
-        btnAll.addEventListener('click', doLookupAll);
-        btnShare.addEventListener('click', shareURL);
-        btnClear.addEventListener('click', clearAll);
-        domainInput.addEventListener('keydown', e => { if (e.key === 'Enter') doLookup(); });
+        const tool = createTool({
+            slug: 'dns-lookup',
+            sample: NO_LOOKUP,
+            empty: NO_LOOKUP,
+            getState: () => ({
+                domain: domainInput.value.trim(),
+                type: allTypes ? 'ALL' : typeSelect.value,
+                resolver,
+                cd: $('cd').checked,
+                do: $('do').checked
+            }),
+            setState: state => {
+                domainInput.value = state.domain;
+                typeSelect.value = NO_LOOKUP.type;
+                setType(state.type);
+                setResolver(state.resolver);
+                $('cd').checked = state.cd;
+                $('do').checked = state.do;
+                clearResults();
+                if (state.domain) lookUp();
+                else domainInput.focus();
+            },
+            toParams: state => state.domain ? { ...state, cd: state.cd ? '1' : '', do: state.do ? '1' : '' } : {},
+            fromParams: params => params.get('domain')?.trim() ? validState({
+                domain: params.get('domain').trim(),
+                type: params.get('type'),
+                resolver: params.get('resolver'),
+                cd: params.get('cd') === '1',
+                do: params.get('do') === '1'
+            }) : null,
+            validate: state => typeof state.domain === 'string' ? validState(state) : null
+        });
 
-        // --- Init ---
-        function init() {
-            renderHistory();
-            const params = new URLSearchParams(window.location.search);
-            const domain = params.get('domain');
-            if (domain) {
-                domainInput.value = domain;
-                const type = params.get('type');
-                if (type && RECORD_TYPES.includes(type)) typeSelect.value = type;
-                const res = params.get('resolver');
-                if (res && RESOLVERS[res]) setResolver(res);
-                cdInput.checked = params.get('cd') === '1';
-                doInput.checked = params.get('do') === '1';
-                doLookup();
-            } else {
-                domainInput.focus();
+        // ---- Events ----------------------------------------------------------
+        function start(all) {
+            if (!domainInput.value.trim()) {
+                showStatus('Enter a domain or IP address', 'error');
+                return;
             }
+            allTypes = all;
+            lookUp();
+            tool.changed();
         }
 
-        init();
+        $('lookup').addEventListener('click', () => start(false));
+        $('lookup-all').addEventListener('click', () => start(true));
+        domainInput.addEventListener('keydown', e => { if (e.key === 'Enter') start(false); });
+        typeSelect.addEventListener('change', () => {
+            allTypes = false;
+            tool.changed();
+        });
+        $('cd').addEventListener('change', () => tool.changed());
+        $('do').addEventListener('change', () => tool.changed());
     </script>
 </body>
 </html>

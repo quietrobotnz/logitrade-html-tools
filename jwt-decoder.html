@@ -4,257 +4,86 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JWT Decoder - tools.julianwyngaard.dev</title>
+    <link rel="stylesheet" href="tools.css">
+    <script src="tools.js"></script>
     <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 1rem;
-            line-height: 1.6;
-            color: #333;
+        .jwt-token {
+            display: flex;
+            flex-direction: column;
         }
-        h1 {
-            margin-bottom: 0.5rem;
-        }
-        .back-link {
-            display: inline-block;
-            margin-bottom: 1rem;
-            color: #0066cc;
-            text-decoration: none;
-        }
-        .back-link:hover {
-            text-decoration: underline;
-        }
-        textarea {
-            width: 100%;
-            min-height: 100px;
-            padding: 0.75rem;
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-            font-size: 0.85rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            resize: vertical;
+
+        .jwt-token textarea {
+            flex: 1;
+            min-height: 14rem;
             word-break: break-all;
         }
-        textarea:focus {
-            outline: none;
-            border-color: #0066cc;
+
+        .jwt-note {
+            font-family: var(--font);
+            font-size: 0.82rem;
+            font-weight: 400;
+            color: var(--muted);
         }
-        .badge {
-            display: inline-block;
-            padding: 0.2rem 0.6rem;
-            border-radius: 4px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-top: 0.5rem;
-        }
-        .badge.valid {
-            background: #d4edda;
-            color: #155724;
-        }
-        .badge.invalid {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        .badge:empty {
-            display: none;
-        }
-        .buttons {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin: 1rem 0;
-        }
-        button {
-            padding: 0.5rem 1rem;
-            font-size: 1rem;
-            cursor: pointer;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            background: #f5f5f5;
-        }
-        button:hover {
-            background: #e5e5e5;
-        }
-        button.primary {
-            background: #0066cc;
-            color: white;
-            border-color: #0066cc;
-        }
-        button.primary:hover {
-            background: #0055aa;
-        }
-        .tabs {
-            display: flex;
-            gap: 0;
-            border-bottom: 2px solid #ddd;
-            margin-bottom: 0;
-        }
-        .tab {
-            padding: 0.5rem 1.25rem;
-            font-size: 0.95rem;
-            cursor: pointer;
-            border: 1px solid transparent;
-            border-bottom: none;
-            border-radius: 4px 4px 0 0;
-            background: transparent;
-            color: #555;
-            margin-bottom: -2px;
-        }
-        .tab:hover {
-            color: #0066cc;
-            background: #f5f5f5;
-        }
-        .tab.active {
-            background: #0066cc;
-            color: white;
-            border-color: #0066cc;
-        }
-        .tab-content {
-            border: 1px solid #ddd;
-            border-top: none;
-            border-radius: 0 0 4px 4px;
-            padding: 1rem;
-            min-height: 200px;
-        }
-        .tab-panel {
-            display: none;
-        }
-        .tab-panel.active {
-            display: block;
-        }
-        .section-label {
-            font-size: 0.8rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            color: #666;
-            margin-bottom: 0.25rem;
-            margin-top: 1rem;
-        }
-        .section-label:first-child {
-            margin-top: 0;
-        }
-        pre {
-            background: #f5f5f5;
-            padding: 0.75rem;
-            border-radius: 4px;
-            overflow-x: auto;
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-            font-size: 0.85rem;
-            margin: 0.25rem 0 0 0;
+
+        .jwt-result pre {
+            margin: 0;
+            padding: 0.85rem;
             white-space: pre-wrap;
-            word-break: break-all;
+            overflow-wrap: anywhere;
+            background: none;
+            border: none;
         }
-        .claim-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.9rem;
-            margin-top: 0.25rem;
+
+        /* Each part is a bar and its content, stacked in one card. */
+        .jwt-result * + .card-header { border-top: 1px solid var(--panel-line); }
+        .jwt-result th:first-child { width: 40%; }
+        .jwt-result td { overflow-wrap: anywhere; }
+
+        .jwt-message {
+            margin: 0;
+            color: var(--muted);
         }
-        .claim-table th,
-        .claim-table td {
-            border: 1px solid #ddd;
-            padding: 0.4rem 0.6rem;
-            text-align: left;
-        }
-        .claim-table th {
-            background: #f5f5f5;
-            font-weight: 600;
-        }
-        .claim-table .claim-key {
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-            font-size: 0.85rem;
-            white-space: nowrap;
-        }
-        .claim-table .claim-desc {
-            color: #666;
-            font-size: 0.8rem;
-        }
-        .claim-table .claim-value {
-            word-break: break-all;
-        }
-        .empty-state {
-            color: #999;
-            text-align: center;
-            padding: 2rem;
-        }
-        .status {
-            margin-top: 0.5rem;
-            padding: 0.5rem;
-            border-radius: 4px;
-            font-size: 0.9rem;
-        }
-        .status.success {
-            background: #d4edda;
-            color: #155724;
-        }
-        .status.error {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        .status.info {
-            background: #e7f3ff;
-            color: #004085;
-        }
-        .status:empty {
-            display: none;
-        }
-        footer {
-            margin-top: 2rem;
-            padding-top: 1rem;
-            border-top: 1px solid #eee;
-            color: #666;
-            font-size: 0.9rem;
-        }
-        @media (max-width: 600px) {
-            .tab {
-                padding: 0.4rem 0.75rem;
-                font-size: 0.85rem;
-            }
-            .tab-content {
-                padding: 0.75rem;
-            }
-            .claim-table {
-                font-size: 0.8rem;
-            }
-            .claim-table th,
-            .claim-table td {
-                padding: 0.3rem 0.4rem;
-            }
-            pre {
-                font-size: 0.8rem;
-            }
+
+        @media (max-width: 640px) {
+            .jwt-token textarea { min-height: 13rem; }
         }
     </style>
 </head>
 <body>
-    <a href="index.html" class="back-link">&larr; All Tools</a>
+    <site-header></site-header>
     <h1>JWT Decoder</h1>
-    <p>Paste a JWT below to decode its header, payload, and signature.</p>
-
-    <textarea id="jwt-input" placeholder="Paste your JWT here (e.g., eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...)"></textarea>
-    <div id="badge" class="badge"></div>
+    <p class="lede">Paste a JSON Web Token to read what is inside. The signature is not checked, so a decoded token is not proof that it is genuine.</p>
 
     <div class="buttons">
-        <button onclick="shareURL()">Share URL</button>
-        <button onclick="clearInput()">Clear</button>
+        <div id="views" class="segmented" role="group" aria-label="View">
+            <button data-view="json">JSON</button>
+            <button data-view="decoded">Decoded</button>
+            <button data-view="encoded">Encoded</button>
+        </div>
+        <span class="spacer"></span>
+        <button id="share" class="primary">Share URL</button>
+        <button id="clear">Clear</button>
     </div>
 
-    <div id="output-section" style="display: none;">
-        <div class="tabs">
-            <button class="tab active" onclick="switchTab('json')">JSON</button>
-            <button class="tab" onclick="switchTab('decoded')">Decoded</button>
-            <button class="tab" onclick="switchTab('encoded')">Encoded</button>
-        </div>
-        <div class="tab-content">
-            <div id="tab-json" class="tab-panel active"></div>
-            <div id="tab-decoded" class="tab-panel"></div>
-            <div id="tab-encoded" class="tab-panel"></div>
-        </div>
-    </div>
+    <main class="panes">
+        <section class="card jwt-token">
+            <div class="card-header">
+                <label for="jwt-input">Token</label>
+                <span id="badge"></span>
+                <span id="unchecked" class="jwt-note" hidden>Signature not checked</span>
+            </div>
+            <textarea id="jwt-input" spellcheck="false" autocomplete="off" placeholder="Paste a token here, such as eyJhbGciOi…"></textarea>
+        </section>
+        <section class="card jwt-result" aria-label="Result">
+            <div id="message" class="card-body"><p class="jwt-message"></p></div>
+            <div id="tab-json"></div>
+            <div id="tab-decoded"></div>
+            <div id="tab-encoded"></div>
+        </section>
+    </main>
+    <p class="jwt-note">Tokens stay in this page. They are not saved, and only go into the address bar when you press Share URL.</p>
 
-    <div id="status" class="status"></div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
 
     <footer>
         <a href="index.html">tools.julianwyngaard.dev</a> |
@@ -262,9 +91,12 @@
     </footer>
 
     <script>
-        const STORAGE_KEY = 'jwt-decoder-state';
+        // ABOUTME: JWT decoder that shows a token as JSON, as explained claims or as its raw parts.
+        // ABOUTME: Tokens are credentials: never saved, and in the address bar only after Share.
 
-        const KNOWN_HEADER_CLAIMS = {
+        const { createTool, copyText } = Tools;
+
+        const HEADER_CLAIMS = {
             alg: 'Algorithm',
             typ: 'Type',
             kid: 'Key ID',
@@ -274,7 +106,7 @@
             cty: 'Content Type'
         };
 
-        const KNOWN_PAYLOAD_CLAIMS = {
+        const PAYLOAD_CLAIMS = {
             sub: 'Subject',
             iss: 'Issuer',
             aud: 'Audience',
@@ -288,315 +120,168 @@
             scope: 'Scope'
         };
 
-        const TIMESTAMP_CLAIMS = new Set(['exp', 'iat', 'nbf']);
+        const TIME_CLAIMS = ['exp', 'iat', 'nbf'];
 
-        let currentTab = 'json';
+        // Made up for this page: Ada Example, signed with nothing in particular.
+        const SAMPLE = [
+            { alg: 'HS256', typ: 'JWT' },
+            { sub: 'user-42', name: 'Ada Example', roles: ['editor'], iss: 'https://auth.example.com', iat: 1767225600, exp: 1767229200 }
+        ].map(part => toBase64Url(JSON.stringify(part))).join('.') + '.c2FtcGxlLXNpZ25hdHVyZQ';
 
-        function base64UrlDecode(str) {
-            let base64 = str.replace(/-/g, '+').replace(/_/g, '/');
-            while (base64.length % 4) base64 += '=';
-            try {
-                return decodeURIComponent(
-                    atob(base64)
-                        .split('')
-                        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-                        .join('')
-                );
-            } catch (e) {
-                return null;
-            }
+        const input = document.getElementById('jwt-input');
+        const badge = document.getElementById('badge');
+        const unchecked = document.getElementById('unchecked');
+        const message = document.getElementById('message');
+        const viewButtons = [...document.querySelectorAll('#views button')];
+        const panels = Object.fromEntries(['json', 'decoded', 'encoded']
+            .map(name => [name, document.getElementById('tab-' + name)]));
+        let view = 'json';
+        let decoded = false;
+
+        // ---- Decoding --------------------------------------------------------
+        function toBase64Url(text) {
+            return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         }
 
-        function parseJWT(token) {
-            const trimmed = token.trim();
-            if (!trimmed) return null;
-
-            const parts = trimmed.split('.');
-            if (parts.length !== 3) return null;
-
-            const headerStr = base64UrlDecode(parts[0]);
-            const payloadStr = base64UrlDecode(parts[1]);
-
-            if (!headerStr || !payloadStr) return null;
-
-            try {
-                const header = JSON.parse(headerStr);
-                const payload = JSON.parse(payloadStr);
-                return {
-                    header: header,
-                    payload: payload,
-                    signature: parts[2],
-                    raw: {
-                        header: parts[0],
-                        payload: parts[1],
-                        signature: parts[2]
-                    }
-                };
-            } catch (e) {
-                return null;
-            }
+        // Returns the claims in one part, and throws if it holds anything else.
+        function readPart(part) {
+            const binary = atob(part.replace(/-/g, '+').replace(/_/g, '/'));
+            const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+            const claims = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+            if (claims === null || typeof claims !== 'object' || Array.isArray(claims)) throw new Error('Not a set of claims');
+            return claims;
         }
 
-        function formatTimestamp(value) {
-            if (typeof value !== 'number') return null;
-            try {
-                const date = new Date(value * 1000);
-                if (isNaN(date.getTime())) return null;
-                return date.toISOString().replace('T', ' ').replace('.000Z', ' UTC');
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function escapeText(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        function renderJSON(jwt) {
-            const panel = document.getElementById('tab-json');
-            panel.innerHTML = '';
-
-            const headerLabel = document.createElement('div');
-            headerLabel.className = 'section-label';
-            headerLabel.textContent = 'Header';
-            panel.appendChild(headerLabel);
-
-            const headerPre = document.createElement('pre');
-            headerPre.textContent = JSON.stringify(jwt.header, null, 2);
-            panel.appendChild(headerPre);
-
-            const payloadLabel = document.createElement('div');
-            payloadLabel.className = 'section-label';
-            payloadLabel.textContent = 'Payload';
-            panel.appendChild(payloadLabel);
-
-            const payloadPre = document.createElement('pre');
-            payloadPre.textContent = JSON.stringify(jwt.payload, null, 2);
-            panel.appendChild(payloadPre);
-        }
-
-        function renderDecoded(jwt) {
-            const panel = document.getElementById('tab-decoded');
-            panel.innerHTML = '';
-
-            // Header claims
-            const headerLabel = document.createElement('div');
-            headerLabel.className = 'section-label';
-            headerLabel.textContent = 'Header';
-            panel.appendChild(headerLabel);
-            panel.appendChild(buildClaimTable(jwt.header, KNOWN_HEADER_CLAIMS));
-
-            // Payload claims
-            const payloadLabel = document.createElement('div');
-            payloadLabel.className = 'section-label';
-            payloadLabel.textContent = 'Payload';
-            panel.appendChild(payloadLabel);
-            panel.appendChild(buildClaimTable(jwt.payload, KNOWN_PAYLOAD_CLAIMS));
-        }
-
-        function buildClaimTable(claims, knownClaims) {
-            const table = document.createElement('table');
-            table.className = 'claim-table';
-
-            const thead = document.createElement('thead');
-            const headerRow = document.createElement('tr');
-            ['Claim', 'Value'].forEach(text => {
-                const th = document.createElement('th');
-                th.textContent = text;
-                headerRow.appendChild(th);
+        function parseToken(token) {
+            const raw = token.split('.');
+            if (raw.length !== 3) throw new Error('A token has three parts with a dot between them.');
+            const [header, payload] = ['header', 'payload'].map((name, i) => {
+                try {
+                    return readPart(raw[i]);
+                } catch (e) {
+                    throw new Error(`The ${name} could not be decoded.`);
+                }
             });
-            thead.appendChild(headerRow);
-            table.appendChild(thead);
-
-            const tbody = document.createElement('tbody');
-
-            for (const [key, value] of Object.entries(claims)) {
-                const tr = document.createElement('tr');
-
-                // Claim name cell
-                const keyCell = document.createElement('td');
-                const keyCode = document.createElement('span');
-                keyCode.className = 'claim-key';
-                keyCode.textContent = key;
-                keyCell.appendChild(keyCode);
-
-                if (knownClaims[key]) {
-                    const desc = document.createElement('div');
-                    desc.className = 'claim-desc';
-                    desc.textContent = knownClaims[key];
-                    keyCell.appendChild(desc);
-                }
-                tr.appendChild(keyCell);
-
-                // Value cell
-                const valueCell = document.createElement('td');
-                valueCell.className = 'claim-value';
-
-                if (TIMESTAMP_CLAIMS.has(key) && typeof value === 'number') {
-                    const formatted = formatTimestamp(value);
-                    if (formatted) {
-                        valueCell.textContent = formatted;
-                        const raw = document.createElement('div');
-                        raw.className = 'claim-desc';
-                        raw.textContent = '(' + value + ')';
-                        valueCell.appendChild(raw);
-                    } else {
-                        valueCell.textContent = JSON.stringify(value);
-                    }
-                } else if (typeof value === 'object') {
-                    valueCell.textContent = JSON.stringify(value);
-                } else {
-                    valueCell.textContent = String(value);
-                }
-
-                tr.appendChild(valueCell);
-                tbody.appendChild(tr);
-            }
-
-            table.appendChild(tbody);
-            return table;
+            return { header, payload, raw };
         }
 
-        function renderEncoded(jwt) {
-            const panel = document.getElementById('tab-encoded');
-            panel.innerHTML = '';
+        function formatTime(seconds) {
+            const date = new Date(seconds * 1000);
+            return isNaN(date) ? null : date.toISOString().replace('T', ' ').replace(/(\.000)?Z$/, ' UTC');
+        }
 
-            const parts = [
-                { label: 'Header', value: jwt.raw.header },
-                { label: 'Payload', value: jwt.raw.payload },
-                { label: 'Signature', value: jwt.raw.signature }
+        // ---- Showing the result ----------------------------------------------
+        function element(tag, className, ...children) {
+            const el = document.createElement(tag);
+            if (className) el.className = className;
+            el.append(...children);
+            return el;
+        }
+
+        function textPart(title, text) {
+            const copy = element('button', 'small', 'Copy');
+            copy.setAttribute('aria-label', 'Copy ' + title.toLowerCase());
+            copy.addEventListener('click', () => copyText(text));
+            return [
+                element('div', 'card-header', element('span', '', title), element('span', 'spacer'), copy),
+                element('pre', '', text)
             ];
+        }
 
-            parts.forEach(part => {
-                const label = document.createElement('div');
-                label.className = 'section-label';
-                label.textContent = part.label;
-                panel.appendChild(label);
+        function claimRow([name, value], names) {
+            const nameCell = element('td', '', element('span', 'mono', name));
+            if (Object.hasOwn(names, name)) nameCell.append(element('div', 'jwt-note', names[name]));
 
-                const pre = document.createElement('pre');
-                pre.textContent = part.value;
-                panel.appendChild(pre);
+            const time = TIME_CLAIMS.includes(name) && typeof value === 'number' ? formatTime(value) : null;
+            const valueCell = element('td', '', time || (typeof value === 'string' ? value : JSON.stringify(value)));
+            if (time) valueCell.append(element('div', 'jwt-note', `(${value})`));
+            return element('tr', '', nameCell, valueCell);
+        }
+
+        function claimPart(title, claims, names) {
+            return [
+                element('div', 'card-header', title),
+                element('table', '',
+                    element('thead', '', element('tr', '', element('th', '', 'Claim'), element('th', '', 'Value'))),
+                    element('tbody', '', ...Object.entries(claims).map(claim => claimRow(claim, names))))
+            ];
+        }
+
+        function showView() {
+            for (const button of viewButtons) {
+                const active = button.dataset.view === view;
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-pressed', active);
+            }
+            for (const [name, panel] of Object.entries(panels)) panel.hidden = !decoded || name !== view;
+            message.hidden = decoded;
+        }
+
+        function showVerdict(text, type) {
+            badge.textContent = text;
+            badge.className = text ? 'badge ' + type : '';
+            unchecked.hidden = type !== 'ok';
+        }
+
+        function decode() {
+            const token = input.value.trim();
+            const hint = message.firstElementChild;
+            decoded = false;
+            for (const panel of Object.values(panels)) panel.replaceChildren();
+            showVerdict('', '');
+            if (!token) {
+                hint.textContent = 'The decoded token appears here.';
+            } else {
+                try {
+                    const { header, payload, raw } = parseToken(token);
+                    panels.json.append(
+                        ...textPart('Header', JSON.stringify(header, null, 2)),
+                        ...textPart('Payload', JSON.stringify(payload, null, 2)));
+                    panels.decoded.append(
+                        ...claimPart('Header', header, HEADER_CLAIMS),
+                        ...claimPart('Payload', payload, PAYLOAD_CLAIMS));
+                    panels.encoded.append(...['Header', 'Payload', 'Signature'].flatMap((title, i) => textPart(title, raw[i])));
+                    decoded = true;
+                    showVerdict('Valid JWT', 'ok');
+                } catch (e) {
+                    hint.textContent = e.message;
+                    showVerdict('Invalid JWT', 'err');
+                }
+            }
+            showView();
+        }
+
+        // ---- Sharing and Clear -----------------------------------------------
+        createTool({
+            slug: 'jwt-decoder',
+            liveUrl: false,
+            save: false,
+            shareWarning: 'The link contains the token, so only send it to people you trust with it.',
+            sample: { jwt: SAMPLE },
+            empty: { jwt: '' },
+            getState: () => ({ jwt: input.value.trim() }),
+            setState: state => {
+                input.value = state.jwt;
+                decode();
+            },
+            toParams: state => ({ jwt: state.jwt }),
+            fromParams: params => params.get('jwt') ? { jwt: params.get('jwt') } : null
+        });
+
+        // ---- Events ----------------------------------------------------------
+        input.addEventListener('input', decode);
+        for (const button of viewButtons) {
+            button.addEventListener('click', () => {
+                view = button.dataset.view;
+                showView();
             });
         }
 
-        function switchTab(tabName) {
-            currentTab = tabName;
-            document.querySelectorAll('.tab').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
-
-            const tabs = document.querySelectorAll('.tab');
-            const tabIndex = { json: 0, decoded: 1, encoded: 2 }[tabName];
-            tabs[tabIndex].classList.add('active');
-            document.getElementById('tab-' + tabName).classList.add('active');
+        // Nothing is saved, so every visit starts on the sample. Selecting it lets a paste replace it.
+        if (input.value === SAMPLE) {
+            input.focus({ preventScroll: true });
+            input.select();
         }
-
-        function decodeAndRender() {
-            const input = document.getElementById('jwt-input').value;
-            const badge = document.getElementById('badge');
-            const outputSection = document.getElementById('output-section');
-
-            if (!input.trim()) {
-                badge.textContent = '';
-                badge.className = 'badge';
-                outputSection.style.display = 'none';
-                return;
-            }
-
-            const jwt = parseJWT(input);
-
-            if (!jwt) {
-                badge.textContent = 'Invalid JWT';
-                badge.className = 'badge invalid';
-                outputSection.style.display = 'none';
-                return;
-            }
-
-            badge.textContent = 'Valid JWT';
-            badge.className = 'badge valid';
-            outputSection.style.display = 'block';
-
-            renderJSON(jwt);
-            renderDecoded(jwt);
-            renderEncoded(jwt);
-
-            saveState();
-        }
-
-        function clearInput() {
-            document.getElementById('jwt-input').value = '';
-            decodeAndRender();
-            localStorage.removeItem(STORAGE_KEY);
-            window.history.replaceState({}, '', window.location.pathname);
-            showStatus('Cleared', 'info');
-        }
-
-        function showStatus(message, type) {
-            const status = document.getElementById('status');
-            status.textContent = message;
-            status.className = 'status ' + type;
-            if (type === 'success' || type === 'info') {
-                setTimeout(() => {
-                    status.textContent = '';
-                    status.className = 'status';
-                }, 3000);
-            }
-        }
-
-        function shareURL() {
-            const input = document.getElementById('jwt-input').value.trim();
-            if (!input) {
-                showStatus('Nothing to share', 'error');
-                return;
-            }
-
-            const encoded = encodeURIComponent(input);
-
-            if (encoded.length > 2000) {
-                showStatus('JWT too large to share via URL', 'error');
-                return;
-            }
-
-            const url = window.location.origin + window.location.pathname + '?jwt=' + encoded;
-            window.history.replaceState({}, '', '?jwt=' + encoded);
-
-            navigator.clipboard.writeText(url).then(() => {
-                showStatus('URL copied to clipboard', 'success');
-            }).catch(() => {
-                showStatus('URL updated — copy from address bar', 'info');
-            });
-        }
-
-        function saveState() {
-            const input = document.getElementById('jwt-input').value.trim();
-            if (input) {
-                localStorage.setItem(STORAGE_KEY, input);
-            }
-        }
-
-        function loadState() {
-            const params = new URLSearchParams(window.location.search);
-            const jwtParam = params.get('jwt');
-
-            if (jwtParam) {
-                document.getElementById('jwt-input').value = jwtParam;
-                showStatus('Loaded from URL', 'info');
-                return;
-            }
-
-            const stored = localStorage.getItem(STORAGE_KEY);
-            if (stored) {
-                document.getElementById('jwt-input').value = stored;
-                showStatus('Loaded from saved session', 'info');
-                return;
-            }
-        }
-
-        // Initialize
-        document.getElementById('jwt-input').addEventListener('input', decodeAndRender);
-        loadState();
-        decodeAndRender();
     </script>
 </body>
 </html>

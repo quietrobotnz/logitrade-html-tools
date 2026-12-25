@@ -218,6 +218,8 @@ which the tool calls after every change the user makes.
 | `fromLegacy(text)` | Optional. Turns work saved in an older format into a state, or returns `null` |
 | `maxUrlLength` | Optional. 1,500 by default |
 | `liveUrl` | Optional. `false` keeps the state out of the address bar until Share is pressed. Use it for credentials |
+| `save` | Optional. `false` never saves the state, and deletes any saved before. Use it for credentials |
+| `shareWarning` | Optional. A sentence added to the message after Share |
 
 A tool that draws colours in JavaScript, such as a diagram, redraws on the document's `lookchange`
 event.

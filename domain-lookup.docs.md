@@ -35,7 +35,7 @@ Look up who registered a domain, when, and how it is set up, using RDAP (the off
 
 Example: `?domains=google.com,github.com&active=github.com`
 
-Opening a link looks up only the selected domain (or every domain in compare view); the others load when you click them. Invalid names and duplicates are dropped, and the status line says how many were skipped; a link with no valid domain says "No valid domains in this link". **Share URL** writes the address bar the first time; after that, while the address bar carries a query, it is kept up to date as you open, close and switch tabs (it returns to the bare address if the set grows too long to share).
+Opening a link looks up only the selected domain (or every domain in compare view); the others load when you click them. Invalid names and duplicates are dropped, and the status line says how many were skipped; a link with no valid domain says "No valid domains in this link". The address bar follows the open tabs from the first lookup (it returns to the bare address if the set grows too long to share).
 
 ## Technical Notes
 
@@ -60,4 +60,4 @@ Opening a link looks up only the selected domain (or every domain in compare vie
 
 2026-12-24 - Pasting a URL or subdomain puts just the registered domain in the box; a comma inside a URL no longer splits it
 
-2026-12-25 - Works in all three site themes, in light and dark
+2026-12-25 - Moved to the shared themes and script. The address bar follows the open tabs from the first lookup.

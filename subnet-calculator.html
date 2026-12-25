@@ -4,245 +4,102 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Subnet Calculator - tools.julianwyngaard.dev</title>
+    <link rel="stylesheet" href="tools.css">
+    <script src="tools.js"></script>
     <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 1rem;
-            line-height: 1.6;
-            color: #333;
-        }
-        h1 {
-            margin-bottom: 0.5rem;
-        }
-        .back-link {
-            display: inline-block;
-            margin-bottom: 1rem;
-            color: #0066cc;
-            text-decoration: none;
-        }
-        .back-link:hover {
-            text-decoration: underline;
-        }
-        .input-group {
+        .subnet-bar { align-items: flex-end; }
+
+        .subnet-form {
             display: flex;
-            gap: 0.5rem;
             flex-wrap: wrap;
-            margin-bottom: 1rem;
             align-items: flex-end;
-        }
-        .input-field {
-            display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
-        }
-        .input-field label {
-            font-size: 0.85rem;
-            color: #666;
-        }
-        .input-field input {
-            padding: 0.5rem;
-            font-size: 1rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            width: 140px;
-        }
-        .input-field input:focus {
-            outline: none;
-            border-color: #0066cc;
-        }
-        .input-field input.prefix {
-            width: 60px;
-        }
-        .slash {
-            font-size: 1.5rem;
-            padding-bottom: 0.25rem;
-            color: #666;
-        }
-        .buttons {
-            display: flex;
             gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
         }
-        button {
-            padding: 0.5rem 1rem;
-            font-size: 1rem;
-            cursor: pointer;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            background: #f5f5f5;
+
+        .subnet-form .field { margin: 0; }
+        .subnet-form input { font-family: var(--mono); }
+        .subnet-address { width: 11rem; }
+        .subnet-prefix { width: 5rem; }
+
+        .subnet-slash {
+            font-size: 1.25rem;
+            line-height: 2.5rem;
+            color: var(--muted);
         }
-        button:hover {
-            background: #e5e5e5;
-        }
-        button.primary {
-            background: #0066cc;
-            color: white;
-            border-color: #0066cc;
-        }
-        button.primary:hover {
-            background: #0055aa;
-        }
-        .column-toggles {
+
+        .subnet-columns {
             display: flex;
-            gap: 1rem;
             flex-wrap: wrap;
-            margin-bottom: 1rem;
-            font-size: 0.9rem;
+            gap: 0.25rem 1rem;
         }
-        .column-toggles label {
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-            cursor: pointer;
-        }
-        .table-container {
-            overflow-x: auto;
-            margin-bottom: 1rem;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.9rem;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 0.5rem;
-            text-align: left;
-        }
-        th {
-            background: #f5f5f5;
-            font-weight: 600;
-            position: sticky;
-            top: 0;
-        }
-        tr:hover {
-            background: #f9f9f9;
-        }
-        .action-link {
-            color: #0066cc;
-            cursor: pointer;
-            text-decoration: none;
-        }
-        .action-link:hover {
-            text-decoration: underline;
-        }
-        .action-cell {
-            text-align: center;
+
+        .subnet-table th,
+        .subnet-table td {
+            vertical-align: middle;
             white-space: nowrap;
         }
-        .join-cell {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-            font-size: 0.8rem;
+
+        .subnet-table td { font-family: var(--mono); font-size: 0.85rem; }
+        .subnet-table .hosts { text-align: right; }
+
+        .subnet-table .action {
+            width: 6rem;
+            text-align: center;
         }
-        .status {
-            margin-top: 0.5rem;
-            padding: 0.5rem;
-            border-radius: 4px;
-            font-size: 0.9rem;
-        }
-        .status.success {
-            background: #d4edda;
-            color: #155724;
-        }
-        .status.error {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        .status.info {
-            background: #e7f3ff;
-            color: #004085;
-        }
-        .status:empty {
-            display: none;
-        }
-        .help-text {
-            font-size: 0.85rem;
-            color: #666;
-            margin-bottom: 1rem;
-        }
-        footer {
-            margin-top: 2rem;
-            padding-top: 1rem;
-            border-top: 1px solid #eee;
-            color: #666;
-            font-size: 0.9rem;
-        }
-        /* Mobile responsive */
-        @media (max-width: 600px) {
-            .input-group {
-                flex-direction: row;
-                align-items: flex-end;
-            }
-            .input-field input {
-                width: 120px;
-            }
-            table {
-                font-size: 0.8rem;
-            }
-            th, td {
-                padding: 0.35rem;
-            }
-            .column-toggles {
-                gap: 0.5rem;
-            }
-        }
-        .mono {
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-        }
-        .hosts-col {
-            text-align: right;
+
+        @media (max-width: 640px) {
+            /* The address and prefix take the first row; the three buttons share the second. */
+            .subnet-form { display: contents; }
+            .subnet-address { flex: 1 0 calc(100% - 7.5rem); }
+            .subnet-slash { line-height: 2.75rem; }
+            .subnet-bar button { flex: 1; }
+            .subnet-columns label { min-height: 2.25rem; }
         }
     </style>
 </head>
 <body>
-    <a href="index.html" class="back-link">&larr; All Tools</a>
+    <site-header></site-header>
     <h1>Subnet Calculator</h1>
-    <p>Enter a network address and CIDR prefix to visualize and divide subnets.</p>
+    <p class="lede">Enter a network, then divide it into halves or join two halves back together.</p>
 
-    <div class="input-group">
-        <div class="input-field">
-            <label for="network">Network Address</label>
-            <input type="text" id="network" value="192.168.0.0" placeholder="192.168.0.0">
+    <div class="buttons subnet-bar">
+        <form id="form" class="subnet-form" novalidate>
+            <div class="field subnet-address">
+                <label for="network">Network address</label>
+                <input type="text" id="network" inputmode="decimal" autocomplete="off" placeholder="192.168.0.0">
+            </div>
+            <span class="subnet-slash" aria-hidden="true">/</span>
+            <div class="field subnet-prefix">
+                <label for="prefix">Prefix</label>
+                <input type="number" id="prefix" min="8" max="30">
+            </div>
+            <button class="primary">Update</button>
+        </form>
+        <span class="spacer"></span>
+        <button id="share">Share URL</button>
+        <button id="clear">Reset</button>
+    </div>
+
+    <main class="card">
+        <div class="card-header">
+            <span>Show columns</span>
+            <div id="columns" class="subnet-columns" role="group" aria-label="Show columns">
+                <label class="inline"><input type="checkbox" value="subnet"> Subnet</label>
+                <label class="inline"><input type="checkbox" value="netmask"> Netmask</label>
+                <label class="inline"><input type="checkbox" value="range"> Range</label>
+                <label class="inline"><input type="checkbox" value="useable"> Useable IPs</label>
+                <label class="inline"><input type="checkbox" value="hosts"> Hosts</label>
+            </div>
         </div>
-        <span class="slash">/</span>
-        <div class="input-field">
-            <label for="prefix">Prefix</label>
-            <input type="number" id="prefix" class="prefix" value="16" min="8" max="30">
+        <div class="scroll-x">
+            <table id="subnet-table" class="subnet-table">
+                <thead></thead>
+                <tbody></tbody>
+            </table>
         </div>
-        <button class="primary" onclick="updateNetwork()">Update</button>
-        <button onclick="resetNetwork()">Reset</button>
-    </div>
+    </main>
 
-    <div class="buttons">
-        <button onclick="shareURL()">Share URL</button>
-    </div>
-
-    <div class="column-toggles">
-        <span>Show columns:</span>
-        <label><input type="checkbox" id="col-subnet" checked onchange="renderTable()"> Subnet</label>
-        <label><input type="checkbox" id="col-netmask" onchange="renderTable()"> Netmask</label>
-        <label><input type="checkbox" id="col-range" checked onchange="renderTable()"> Range</label>
-        <label><input type="checkbox" id="col-useable" checked onchange="renderTable()"> Useable IPs</label>
-        <label><input type="checkbox" id="col-hosts" checked onchange="renderTable()"> Hosts</label>
-    </div>
-
-    <p class="help-text">Click <strong>Divide</strong> to split a subnet in half, or <strong>Join</strong> to merge adjacent subnets.</p>
-
-    <div class="table-container">
-        <table id="subnet-table">
-            <thead></thead>
-            <tbody></tbody>
-        </table>
-    </div>
-
-    <div id="status" class="status"></div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
 
     <footer>
         <a href="index.html">tools.julianwyngaard.dev</a> |
@@ -250,398 +107,233 @@
     </footer>
 
     <script>
-        // State: array of subnet objects { network: [octets], prefix: number }
-        let subnets = [];
-        let baseNetwork = [192, 168, 0, 0];
-        let basePrefix = 16;
+        // ABOUTME: Subnet calculator that divides a network into halves and joins them again.
+        // ABOUTME: Addresses are whole numbers from 0 to 2^32 - 1; tools.js handles sharing and saving.
 
-        const STORAGE_KEY = 'subnet-calculator-state';
+        const { createTool, showStatus } = Tools;
 
-        // IP utilities
-        function ipToInt(octets) {
-            return (octets[0] << 24) + (octets[1] << 16) + (octets[2] << 8) + octets[3];
+        const MIN_PREFIX = 8;
+        const MAX_PREFIX = 30;
+
+        // Each column's heading and what it shows for a subnet.
+        const COLUMNS = {
+            subnet: { title: 'Subnet', text: toCidr },
+            netmask: { title: 'Netmask', text: s => toIp(2 ** 32 - size(s.prefix)) },
+            range: { title: 'Range', text: s => `${toIp(s.address)} - ${toIp(last(s))}` },
+            useable: { title: 'Useable IPs', text: s => `${toIp(s.address + 1)} - ${toIp(last(s) - 1)}` },
+            hosts: { title: 'Hosts', text: s => (size(s.prefix) - 2).toLocaleString() }
+        };
+        const DEFAULT_COLUMNS = ['subnet', 'range', 'useable', 'hosts'];
+        const DEFAULT_STATE = { network: '192.168.0.0', prefix: 16, subnets: ['192.168.0.0/16'], columns: DEFAULT_COLUMNS };
+
+        const networkInput = document.getElementById('network');
+        const prefixInput = document.getElementById('prefix');
+        const checkboxes = [...document.querySelectorAll('#columns input')];
+        const thead = document.querySelector('#subnet-table thead');
+        const tbody = document.querySelector('#subnet-table tbody');
+
+        // The starting network and the subnets it is divided into, in order: { address, prefix }.
+        let base;
+        let subnets;
+
+        // ---- Addresses -------------------------------------------------------
+        function size(prefix) { return 2 ** (32 - prefix); }
+        function last(subnet) { return subnet.address + size(subnet.prefix) - 1; }
+        function toIp(number) { return [24, 16, 8, 0].map(shift => (number >>> shift) & 255).join('.'); }
+        function toCidr(subnet) { return `${toIp(subnet.address)}/${subnet.prefix}`; }
+
+        function parseIp(text) {
+            const parts = String(text).trim().split('.');
+            if (parts.length !== 4 || !parts.every(part => /^\d{1,3}$/.test(part) && part <= 255)) return null;
+            return parts.reduce((total, part) => total * 256 + Number(part), 0);
         }
 
-        function intToIp(num) {
-            return [
-                (num >>> 24) & 255,
-                (num >>> 16) & 255,
-                (num >>> 8) & 255,
-                num & 255
-            ];
-        }
+        const validPrefix = prefix => Number.isInteger(prefix) && prefix >= MIN_PREFIX && prefix <= MAX_PREFIX;
 
-        function ipToString(octets) {
-            return octets.join('.');
-        }
+        // The network that holds this address.
+        const networkOf = (address, prefix) => ({ address: address - address % size(prefix), prefix });
 
-        function parseIp(str) {
-            const parts = str.trim().split('.').map(Number);
-            if (parts.length !== 4 || parts.some(p => isNaN(p) || p < 0 || p > 255)) {
-                return null;
-            }
-            return parts;
-        }
-
-        function prefixToNetmask(prefix) {
-            const mask = prefix === 0 ? 0 : (0xFFFFFFFF << (32 - prefix)) >>> 0;
-            return intToIp(mask);
-        }
-
-        function getNetworkAddress(ip, prefix) {
-            const ipInt = ipToInt(ip);
-            const mask = prefix === 0 ? 0 : (0xFFFFFFFF << (32 - prefix)) >>> 0;
-            return intToIp((ipInt & mask) >>> 0);
-        }
-
-        function getBroadcastAddress(ip, prefix) {
-            const ipInt = ipToInt(ip);
-            const mask = prefix === 0 ? 0 : (0xFFFFFFFF << (32 - prefix)) >>> 0;
-            const hostMask = ~mask >>> 0;
-            return intToIp(((ipInt & mask) | hostMask) >>> 0);
-        }
-
-        function getHostCount(prefix) {
-            if (prefix >= 31) return prefix === 31 ? 2 : 1;
-            return Math.pow(2, 32 - prefix) - 2;
-        }
-
-        function getFirstUseable(network, prefix) {
-            if (prefix >= 31) return network;
-            const ipInt = ipToInt(network);
-            return intToIp(ipInt + 1);
-        }
-
-        function getLastUseable(network, prefix) {
-            const broadcast = getBroadcastAddress(network, prefix);
-            if (prefix >= 31) return broadcast;
-            const bcInt = ipToInt(broadcast);
-            return intToIp(bcInt - 1);
-        }
-
-        // Subnet operations
-        function initializeSubnets() {
-            subnets = [{
-                network: [...baseNetwork],
-                prefix: basePrefix
-            }];
-        }
-
-        function divideSubnet(index) {
-            const subnet = subnets[index];
-            if (subnet.prefix >= 30) {
-                showStatus('Cannot divide further (minimum /30)', 'error');
-                return;
-            }
-
-            const newPrefix = subnet.prefix + 1;
-            const firstNetwork = subnet.network;
-            const secondNetworkInt = ipToInt(firstNetwork) + Math.pow(2, 32 - newPrefix);
-            const secondNetwork = intToIp(secondNetworkInt);
-
+        // ---- Dividing and joining --------------------------------------------
+        function divide(index) {
+            const { address, prefix } = subnets[index];
             subnets.splice(index, 1,
-                { network: [...firstNetwork], prefix: newPrefix },
-                { network: secondNetwork, prefix: newPrefix }
-            );
-
-            renderTable();
-            saveState();
+                { address, prefix: prefix + 1 },
+                { address: address + size(prefix + 1), prefix: prefix + 1 });
+            changed(index);
         }
 
-        function joinSubnets(index) {
-            if (index >= subnets.length - 1) return;
-
-            const first = subnets[index];
-            const second = subnets[index + 1];
-
-            // Can only join adjacent subnets of the same size
-            if (first.prefix !== second.prefix) {
-                showStatus('Can only join subnets of the same size', 'error');
-                return;
-            }
-
-            const newPrefix = first.prefix - 1;
-            if (newPrefix < basePrefix) {
-                showStatus('Cannot join beyond the base network', 'error');
-                return;
-            }
-
-            // Check if they form a valid pair (first network must be even in the new prefix space)
-            const expectedFirst = getNetworkAddress(first.network, newPrefix);
-            const expectedSecondInt = ipToInt(expectedFirst) + Math.pow(2, 32 - first.prefix);
-            const expectedSecond = intToIp(expectedSecondInt);
-
-            if (ipToString(first.network) !== ipToString(expectedFirst) ||
-                ipToString(second.network) !== ipToString(expectedSecond)) {
-                showStatus('These subnets cannot be joined (not a valid pair)', 'error');
-                return;
-            }
-
-            subnets.splice(index, 2, { network: [...expectedFirst], prefix: newPrefix });
-
-            renderTable();
-            saveState();
+        // The index of the other half, if it is whole. Join is only possible between two halves.
+        function otherHalf(index) {
+            const { address, prefix } = subnets[index];
+            if (prefix <= base.prefix) return -1;
+            const isSecond = address % size(prefix - 1) !== 0;
+            const other = isSecond ? index - 1 : index + 1;
+            return subnets[other].prefix === prefix ? other : -1;
         }
 
-        // Check if subnet can join with previous
-        function canJoinWithPrevious(index) {
-            if (index === 0) return false;
-            const current = subnets[index];
-            const previous = subnets[index - 1];
-            if (current.prefix !== previous.prefix) return false;
-            if (current.prefix <= basePrefix) return false;
-
-            const newPrefix = current.prefix - 1;
-            const expectedFirst = getNetworkAddress(previous.network, newPrefix);
-            const expectedSecondInt = ipToInt(expectedFirst) + Math.pow(2, 32 - current.prefix);
-            const expectedSecond = intToIp(expectedSecondInt);
-
-            return ipToString(previous.network) === ipToString(expectedFirst) &&
-                   ipToString(current.network) === ipToString(expectedSecond);
+        function join(index, other) {
+            const first = Math.min(index, other);
+            subnets.splice(first, 2, { address: subnets[first].address, prefix: subnets[first].prefix - 1 });
+            changed(first);
         }
 
-        // Check if subnet can join with next
-        function canJoinWithNext(index) {
-            if (index >= subnets.length - 1) return false;
-            return canJoinWithPrevious(index + 1);
+        function changed(index) {
+            showStatus('');
+            render();
+            // The pressed button is gone, so keep keyboard users in the same place.
+            tbody.rows[index].querySelector('button')?.focus();
+            tool.changed();
         }
 
-        // Rendering
-        function renderTable() {
-            const showSubnet = document.getElementById('col-subnet').checked;
-            const showNetmask = document.getElementById('col-netmask').checked;
-            const showRange = document.getElementById('col-range').checked;
-            const showUseable = document.getElementById('col-useable').checked;
-            const showHosts = document.getElementById('col-hosts').checked;
-
-            const thead = document.querySelector('#subnet-table thead');
-            const tbody = document.querySelector('#subnet-table tbody');
-
-            // Build header
-            let headerHtml = '<tr>';
-            if (showSubnet) headerHtml += '<th>Subnet</th>';
-            if (showNetmask) headerHtml += '<th>Netmask</th>';
-            if (showRange) headerHtml += '<th>Range</th>';
-            if (showUseable) headerHtml += '<th>Useable IPs</th>';
-            if (showHosts) headerHtml += '<th class="hosts-col">Hosts</th>';
-            headerHtml += '<th class="action-cell">Divide</th>';
-            headerHtml += '<th class="action-cell">Join</th>';
-            headerHtml += '</tr>';
-            thead.innerHTML = headerHtml;
-
-            // Build body
-            let bodyHtml = '';
-            subnets.forEach((subnet, index) => {
-                const network = subnet.network;
-                const prefix = subnet.prefix;
-                const broadcast = getBroadcastAddress(network, prefix);
-                const firstUseable = getFirstUseable(network, prefix);
-                const lastUseable = getLastUseable(network, prefix);
-                const hostCount = getHostCount(prefix);
-                const netmask = prefixToNetmask(prefix);
-
-                bodyHtml += '<tr>';
-                if (showSubnet) bodyHtml += `<td class="mono">${ipToString(network)}/${prefix}</td>`;
-                if (showNetmask) bodyHtml += `<td class="mono">${ipToString(netmask)}</td>`;
-                if (showRange) bodyHtml += `<td class="mono">${ipToString(network)} - ${ipToString(broadcast)}</td>`;
-                if (showUseable) bodyHtml += `<td class="mono">${ipToString(firstUseable)} - ${ipToString(lastUseable)}</td>`;
-                if (showHosts) bodyHtml += `<td class="hosts-col">${hostCount.toLocaleString()}</td>`;
-
-                // Divide button
-                if (prefix < 30) {
-                    bodyHtml += `<td class="action-cell"><a class="action-link" onclick="divideSubnet(${index})">Divide</a></td>`;
-                } else {
-                    bodyHtml += '<td class="action-cell">-</td>';
-                }
-
-                // Join buttons
-                const canJoinPrev = canJoinWithPrevious(index);
-                const canJoinNext = canJoinWithNext(index);
-
-                bodyHtml += '<td class="action-cell"><div class="join-cell">';
-                if (canJoinPrev) {
-                    bodyHtml += `<a class="action-link" onclick="joinSubnets(${index - 1})">↑ /${prefix - 1}</a>`;
-                }
-                if (canJoinNext) {
-                    bodyHtml += `<a class="action-link" onclick="joinSubnets(${index})">↓ /${prefix - 1}</a>`;
-                }
-                if (!canJoinPrev && !canJoinNext) {
-                    bodyHtml += '-';
-                }
-                bodyHtml += '</div></td>';
-
-                bodyHtml += '</tr>';
-            });
-            tbody.innerHTML = bodyHtml;
+        // ---- The table -------------------------------------------------------
+        function element(tag, className, ...children) {
+            const el = document.createElement(tag);
+            if (className) el.className = className;
+            el.append(...children);
+            return el;
         }
 
-        // UI Functions
-        function updateNetwork() {
-            const networkStr = document.getElementById('network').value;
-            const prefix = parseInt(document.getElementById('prefix').value, 10);
+        function actionCell(label, title, action) {
+            if (!label) return element('td', 'action', '–');
+            const button = element('button', 'small', label);
+            button.title = title;
+            button.addEventListener('click', action);
+            return element('td', 'action', button);
+        }
 
-            const network = parseIp(networkStr);
-            if (!network) {
-                showStatus('Invalid IP address format', 'error');
+        function row(subnet, index, columns) {
+            const other = otherHalf(index);
+            const direction = other < index ? ['↑', 'above'] : ['↓', 'below'];
+            return element('tr', '',
+                ...columns.map(name => element('td', name, COLUMNS[name].text(subnet))),
+                actionCell(subnet.prefix < MAX_PREFIX && 'Divide', `Divide ${toCidr(subnet)} into two halves`, () => divide(index)),
+                actionCell(other >= 0 && `${direction[0]} /${subnet.prefix - 1}`, `Join with the half ${direction[1]}`, () => join(index, other)));
+        }
+
+        const shownColumns = () => checkboxes.filter(box => box.checked).map(box => box.value);
+
+        function render() {
+            const columns = shownColumns();
+            thead.replaceChildren(element('tr', '',
+                ...columns.map(name => element('th', name, COLUMNS[name].title)),
+                element('th', 'action', 'Divide'),
+                element('th', 'action', 'Join')));
+            tbody.replaceChildren(...subnets.map((subnet, index) => row(subnet, index, columns)));
+        }
+
+        function update() {
+            const address = parseIp(networkInput.value);
+            const prefix = prefixInput.valueAsNumber;
+            if (address === null) {
+                showStatus('Invalid IP address', 'error');
                 return;
             }
-
-            if (isNaN(prefix) || prefix < 8 || prefix > 30) {
-                showStatus('Prefix must be between 8 and 30', 'error');
+            if (!validPrefix(prefix)) {
+                showStatus(`Prefix must be between ${MIN_PREFIX} and ${MAX_PREFIX}`, 'error');
                 return;
             }
-
-            // Normalize to network address
-            const normalizedNetwork = getNetworkAddress(network, prefix);
-
-            baseNetwork = normalizedNetwork;
-            basePrefix = prefix;
-            document.getElementById('network').value = ipToString(normalizedNetwork);
-
-            initializeSubnets();
-            renderTable();
-            saveState();
+            base = networkOf(address, prefix);
+            subnets = [base];
+            networkInput.value = toIp(base.address);
+            render();
+            tool.changed();
             showStatus('Network updated', 'success');
         }
 
-        function resetNetwork() {
-            document.getElementById('network').value = '192.168.0.0';
-            document.getElementById('prefix').value = '16';
-            baseNetwork = [192, 168, 0, 0];
-            basePrefix = 16;
-            initializeSubnets();
-            renderTable();
-            saveState();
-            showStatus('Reset to default', 'info');
-        }
-
-        function showStatus(message, type) {
-            const status = document.getElementById('status');
-            status.textContent = message;
-            status.className = 'status ' + type;
-            if (type === 'success' || type === 'info') {
-                setTimeout(() => {
-                    status.textContent = '';
-                    status.className = 'status';
-                }, 3000);
+        // ---- State: sharing, saving and Reset --------------------------------
+        // Subnets are only good if they fill the network exactly, in order and without gaps.
+        function readSubnets(list, network) {
+            if (!Array.isArray(list)) return null;
+            const found = [];
+            let next = network.address;
+            for (const item of list) {
+                const [ip, prefix] = String(item).split('/');
+                const subnet = { address: parseIp(ip), prefix: Number(prefix) };
+                if (subnet.address !== next || !validPrefix(subnet.prefix) || subnet.prefix < network.prefix ||
+                    subnet.address % size(subnet.prefix) !== 0) return null;
+                found.push(subnet);
+                next += size(subnet.prefix);
             }
+            return next === network.address + size(network.prefix) ? found : null;
         }
 
-        function shareURL() {
-            const state = {
-                network: ipToString(baseNetwork),
-                prefix: basePrefix,
-                subnets: subnets.map(s => `${ipToString(s.network)}/${s.prefix}`)
+        function validate(state) {
+            const address = parseIp(state?.network);
+            if (address === null || !validPrefix(state.prefix)) return null;
+            const network = networkOf(address, state.prefix);
+            return {
+                network: toIp(network.address),
+                prefix: network.prefix,
+                subnets: (readSubnets(state.subnets, network) || [network]).map(toCidr),
+                columns: Array.isArray(state.columns)
+                    ? Object.keys(COLUMNS).filter(name => state.columns.includes(name))
+                    : DEFAULT_COLUMNS
             };
-
-            const encoded = encodeURIComponent(JSON.stringify(state));
-
-            if (encoded.length > 1500) {
-                showStatus('Configuration too large to share via URL', 'error');
-                return;
-            }
-
-            const url = window.location.origin + window.location.pathname + '?state=' + encoded;
-            window.history.replaceState({}, '', '?state=' + encoded);
-
-            navigator.clipboard.writeText(url).then(() => {
-                showStatus('URL copied to clipboard', 'success');
-            }).catch(() => {
-                showStatus('URL updated - copy from address bar', 'info');
-            });
         }
 
-        // State persistence
-        function saveState() {
-            const state = {
-                network: ipToString(baseNetwork),
-                prefix: basePrefix,
-                subnets: subnets.map(s => ({ network: ipToString(s.network), prefix: s.prefix })),
-                columns: {
-                    subnet: document.getElementById('col-subnet').checked,
-                    netmask: document.getElementById('col-netmask').checked,
-                    range: document.getElementById('col-range').checked,
-                    useable: document.getElementById('col-useable').checked,
-                    hosts: document.getElementById('col-hosts').checked
-                }
-            };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        function fromParams(params) {
+            try {
+                const state = JSON.parse(params.get('state'));
+                return validate({ ...state, columns: params.get('columns')?.split(',') });
+            } catch (e) {
+                return null;
+            }
         }
 
-        function loadState() {
-            // First check URL params
-            const params = new URLSearchParams(window.location.search);
-            const stateParam = params.get('state');
-
-            if (stateParam) {
-                try {
-                    const state = JSON.parse(decodeURIComponent(stateParam));
-                    return loadFromState(state, 'URL');
-                } catch (e) {
-                    showStatus('Failed to load state from URL', 'error');
-                }
+        // Older versions saved each subnet as { network, prefix } and each column as true or false.
+        function fromLegacy(text) {
+            try {
+                const { network, prefix, subnets: list, columns } = JSON.parse(text);
+                return validate({
+                    network,
+                    prefix,
+                    subnets: list?.map(subnet => `${subnet.network}/${subnet.prefix}`),
+                    columns: columns && Object.keys(columns).filter(name => columns[name])
+                });
+            } catch (e) {
+                return null;
             }
-
-            // Then check localStorage
-            const stored = localStorage.getItem(STORAGE_KEY);
-            if (stored) {
-                try {
-                    const state = JSON.parse(stored);
-                    return loadFromState(state, 'saved session');
-                } catch (e) {
-                    // Invalid stored state, ignore
-                }
-            }
-
-            // Default initialization
-            initializeSubnets();
         }
 
-        function loadFromState(state, source) {
-            const network = parseIp(state.network);
-            if (network && state.prefix >= 8 && state.prefix <= 30) {
-                baseNetwork = network;
-                basePrefix = state.prefix;
-                document.getElementById('network').value = state.network;
-                document.getElementById('prefix').value = state.prefix;
-
-                if (state.subnets && Array.isArray(state.subnets)) {
-                    subnets = state.subnets.map(s => {
-                        if (typeof s === 'string') {
-                            // URL format: "192.168.0.0/17"
-                            const [ip, prefix] = s.split('/');
-                            return { network: parseIp(ip), prefix: parseInt(prefix, 10) };
-                        } else {
-                            // localStorage format: { network: "192.168.0.0", prefix: 17 }
-                            return { network: parseIp(s.network), prefix: s.prefix };
-                        }
-                    }).filter(s => s.network !== null);
-                } else {
-                    initializeSubnets();
-                }
-
-                if (state.columns) {
-                    document.getElementById('col-subnet').checked = state.columns.subnet !== false;
-                    document.getElementById('col-netmask').checked = state.columns.netmask === true;
-                    document.getElementById('col-range').checked = state.columns.range !== false;
-                    document.getElementById('col-useable').checked = state.columns.useable !== false;
-                    document.getElementById('col-hosts').checked = state.columns.hosts !== false;
-                }
-
-                showStatus(`Loaded from ${source}`, 'info');
-                return true;
-            }
-            return false;
-        }
-
-        // Save column preferences on change
-        document.querySelectorAll('.column-toggles input').forEach(cb => {
-            cb.addEventListener('change', saveState);
+        const tool = createTool({
+            slug: 'subnet-calculator',
+            sample: DEFAULT_STATE,
+            empty: DEFAULT_STATE,
+            getState: () => ({
+                network: toIp(base.address),
+                prefix: base.prefix,
+                subnets: subnets.map(toCidr),
+                columns: shownColumns()
+            }),
+            setState: state => {
+                base = { address: parseIp(state.network), prefix: state.prefix };
+                subnets = readSubnets(state.subnets, base);
+                networkInput.value = state.network;
+                prefixInput.value = state.prefix;
+                for (const box of checkboxes) box.checked = state.columns.includes(box.value);
+                render();
+            },
+            toParams: ({ columns, ...network }) => ({
+                state: JSON.stringify(network),
+                // Left out when they are the defaults, so links made before columns were shared still match.
+                columns: columns.join() === DEFAULT_COLUMNS.join() ? '' : columns.join() || 'none'
+            }),
+            fromParams,
+            validate,
+            fromLegacy
         });
 
-        // Initialize
-        loadState();
-        renderTable();
+        // ---- Events ----------------------------------------------------------
+        document.getElementById('form').addEventListener('submit', e => {
+            e.preventDefault();
+            update();
+        });
+        for (const box of checkboxes) {
+            box.addEventListener('change', () => {
+                render();
+                tool.changed();
+            });
+        }
     </script>
 </body>
 </html>

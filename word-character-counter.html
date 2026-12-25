@@ -3,550 +3,176 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Word & Character Counter - tools.julianwyngaard.dev</title>
+    <title>Word &amp; Character Counter - tools.julianwyngaard.dev</title>
+    <link rel="stylesheet" href="tools.css">
+    <script src="tools.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background-color: #f5f5f5;
-            padding: 1rem;
-            min-height: 100vh;
-            color: #333;
-            line-height: 1.6;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        .back-link {
-            display: inline-block;
-            margin-bottom: 1rem;
-            color: #0066cc;
-            text-decoration: none;
-        }
-
-        .back-link:hover {
-            text-decoration: underline;
-        }
-
-        h1 {
-            font-size: 2rem;
-            font-weight: 700;
-            color: #333;
-            margin-bottom: 0.5rem;
-        }
-
-        .description {
-            margin-bottom: 1.5rem;
-            color: #666;
-        }
-
-        .section {
-            background: white;
-            border-radius: 8px;
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        }
-
-        textarea {
-            width: 100%;
-            height: 200px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            padding: 0.75rem;
+        .word-counter textarea {
+            height: 12rem;
+            font-family: var(--font);
             font-size: 1rem;
-            font-family: inherit;
-            resize: vertical;
-            outline: none;
-            transition: border-color 0.2s;
         }
 
-        textarea::placeholder {
-            color: #999;
+        .word-counter .counts {
+            padding: 0.5rem 0.85rem;
+            font-size: 0.9rem;
+            color: var(--muted);
+            border-top: 1px solid var(--line);
         }
 
-        textarea:focus {
-            border-color: #0066cc;
-        }
-
-        .stats-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 1rem;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-
-        .stats {
-            font-size: 1rem;
-            color: #666;
-        }
-
-        .stats span {
-            color: #333;
+        .word-counter .counts b {
             font-weight: 600;
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
         }
 
-        .section-buttons {
-            display: flex;
-            gap: 0.5rem;
-        }
-
-        .btn-copy {
-            background-color: #6c757d;
-            color: white;
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .btn-copy:hover {
-            background-color: #5a6268;
-        }
-
-        .btn-remove {
-            background-color: #dc3545;
-            color: white;
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .btn-remove:hover {
-            background-color: #c82333;
-        }
-
-        .btn-add {
-            background-color: #0066cc;
-            color: white;
-            border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 4px;
-            font-size: 1rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background-color 0.2s;
-            width: 100%;
-            max-width: 200px;
-        }
-
-        .btn-add:hover {
-            background-color: #0055aa;
-        }
-
-        .actions {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-bottom: 1.5rem;
-        }
-
-        .btn-share {
-            background-color: #28a745;
-            color: white;
-            border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 4px;
-            font-size: 1rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .btn-share:hover {
-            background-color: #218838;
-        }
-
-        .status {
-            margin-bottom: 1rem;
-            padding: 0.75rem 1rem;
-            border-radius: 4px;
-            font-size: 0.9rem;
-        }
-
-        .status.success {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .status.error {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .status.info {
-            background: #e7f3ff;
-            color: #004085;
-        }
-
-        .status:empty {
-            display: none;
-        }
-
-        footer {
-            margin-top: 2rem;
-            padding-top: 1rem;
-            border-top: 1px solid #eee;
-            color: #666;
-            font-size: 0.9rem;
-        }
-
-        footer a {
-            color: #0066cc;
-            text-decoration: none;
-        }
-
-        footer a:hover {
-            text-decoration: underline;
-        }
-
-        .options {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-            font-size: 0.95rem;
-            color: #555;
-        }
-
-        .toggle {
-            position: relative;
-            width: 36px;
-            height: 20px;
-            flex-shrink: 0;
-        }
-
-        .toggle input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .toggle-slider {
-            position: absolute;
-            inset: 0;
-            background-color: #ccc;
-            border-radius: 20px;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .toggle-slider::before {
-            content: '';
-            position: absolute;
-            height: 14px;
-            width: 14px;
-            left: 3px;
-            bottom: 3px;
-            background-color: white;
-            border-radius: 50%;
-            transition: transform 0.2s;
-        }
-
-        .toggle input:checked + .toggle-slider {
-            background-color: #0066cc;
-        }
-
-        .toggle input:checked + .toggle-slider::before {
-            transform: translateX(16px);
+        @media (max-width: 640px) {
+            /* Below the buttons, which then share one row. */
+            .word-counter .inline { order: 1; width: 100%; min-height: 2.75rem; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <a href="index.html" class="back-link">&larr; All Tools</a>
-        <h1>Word & Character Counter</h1>
-        <p class="description">Count words and characters in your text. Add multiple sections to track different pieces of content.</p>
+    <site-header></site-header>
+    <h1>Word &amp; Character Counter</h1>
+    <p class="lede">Type or paste text to count it. Add sections to count several pieces separately.</p>
 
-        <div class="options">
-            <label class="toggle">
-                <input type="checkbox" id="includeNewlines" onchange="recountAll()">
-                <span class="toggle-slider"></span>
-            </label>
-            <label for="includeNewlines">Include newlines in character count</label>
-        </div>
-
-        <div id="sections">
-            <div class="section" data-id="1">
-                <textarea placeholder="Start writing here..." oninput="updateStats(this)"></textarea>
-                <div class="stats-row">
-                    <div class="stats">
-                        <span class="word-count">0</span> words · <span class="char-count">0</span> characters
-                    </div>
-                    <div class="section-buttons">
-                        <button class="btn-copy" onclick="copySection(this)">Copy</button>
-                        <button class="btn-remove" onclick="removeSection(this)">Remove</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="actions">
-            <button class="btn-add" onclick="addSection()">Add Section</button>
-            <button class="btn-share" onclick="shareURL()">Share URL</button>
-        </div>
-
-        <div id="status" class="status"></div>
-
-        <footer>
-            <a href="index.html">tools.julianwyngaard.dev</a> |
-            <a href="https://github.com/quietrobotnz/logitrade-html-tools">Source</a>
-        </footer>
+    <div class="word-counter buttons">
+        <button id="add">Add Section</button>
+        <label class="inline"><input id="includeNewlines" type="checkbox"> Include newlines in character count</label>
+        <span class="spacer"></span>
+        <button id="share" class="primary">Share URL</button>
+        <button id="clear">Clear</button>
     </div>
 
+    <main id="sections" class="word-counter"></main>
+
+    <template id="section">
+        <section class="card">
+            <div class="card-header">
+                <label></label>
+                <span class="spacer"></span>
+                <button class="copy small">Copy</button>
+                <button class="remove small">Remove</button>
+            </div>
+            <textarea placeholder="Type or paste text here"></textarea>
+            <div class="counts"><b class="words"></b> words · <b class="characters"></b> characters</div>
+        </section>
+    </template>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <footer>
+        <a href="index.html">tools.julianwyngaard.dev</a> |
+        <a href="https://github.com/quietrobotnz/logitrade-html-tools">Source</a>
+    </footer>
+
     <script>
-        let sectionId = 1;
-        const MAX_URL_LENGTH = 1800; // Safe limit for browser URL length
-        const status = document.getElementById('status');
+        // ABOUTME: Word and character counter for one or more separate sections of text.
+        // ABOUTME: Counts characters as a person sees them; tools.js handles sharing, saving and the header.
 
-        function showStatus(message, type) {
-            status.textContent = message;
-            status.className = 'status ' + type;
-            if (type === 'success' || type === 'info') {
-                setTimeout(() => {
-                    status.textContent = '';
-                    status.className = 'status';
-                }, 4000);
-            }
-        }
+        const { createTool, copyText } = Tools;
 
-        // Load sections from URL parameter on page load
-        function loadFromURL() {
-            const params = new URLSearchParams(window.location.search);
-            const sectionsParam = params.get('sections');
-            if (sectionsParam) {
-                try {
-                    const decoded = decodeURIComponent(sectionsParam);
-                    const sections = JSON.parse(decoded);
+        const SAMPLE = 'The quick brown fox jumps over the lazy dog.';
 
-                    // Validate that sections is an array of strings
-                    if (!Array.isArray(sections)) {
-                        throw new Error('Invalid sections format');
-                    }
+        const sections = document.getElementById('sections');
+        const template = document.getElementById('section');
+        const newlines = document.getElementById('includeNewlines');
+        const addButton = document.getElementById('add');
+        // Splits text into what a person calls a character, so an emoji counts as one.
+        const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
 
-                    // Validate each section is a string and limit size
-                    const validSections = sections
-                        .filter(item => typeof item === 'string')
-                        .slice(0, 20); // Limit to 20 sections max
+        const boxes = () => [...sections.querySelectorAll('textarea')];
 
-                    if (validSections.length > 0) {
-                        // Clear default section
-                        document.getElementById('sections').innerHTML = '';
-                        sectionId = 0;
-
-                        // Add sections from URL (text is sanitized in addSection)
-                        validSections.forEach(text => {
-                            addSection(text);
-                        });
-
-                        showStatus('Loaded ' + validSections.length + ' section(s) from URL', 'info');
-                    }
-                } catch (e) {
-                    console.error('Failed to load sections from URL:', e);
-                    showStatus('Failed to load sections from URL', 'error');
-                }
-            }
-        }
-
-        function updateStats(textarea) {
-            const section = textarea.closest('.section');
-            const text = textarea.value;
-
-            // Count words (split by whitespace and filter empty strings)
-            const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
-
-            // Count characters (grapheme clusters for correct emoji/unicode counting)
-            const includeNewlines = document.getElementById('includeNewlines').checked;
-            const countText = includeNewlines ? text : text.replace(/\n/g, '');
-            const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
-            const characters = [...segmenter.segment(countText)].length;
-
-            section.querySelector('.word-count').textContent = words;
-            section.querySelector('.char-count').textContent = characters;
-
-            // Update URL with current state
-            updateURL();
-        }
-
-        function recountAll() {
-            document.querySelectorAll('#sections textarea').forEach(ta => updateStats(ta));
-        }
-
-        function addSection(initialText = '') {
-            sectionId++;
-            const sectionsContainer = document.getElementById('sections');
-
-            const newSection = document.createElement('div');
-            newSection.className = 'section';
-            newSection.dataset.id = sectionId;
-
-            // Create elements safely to prevent XSS
-            const textarea = document.createElement('textarea');
-            textarea.placeholder = 'Start writing here...';
-            textarea.addEventListener('input', function() { updateStats(this); });
-            // Set text content safely - this prevents XSS by not interpreting HTML
-            textarea.value = initialText;
-
-            const statsRow = document.createElement('div');
-            statsRow.className = 'stats-row';
-
-            const stats = document.createElement('div');
-            stats.className = 'stats';
-
-            const wordCount = document.createElement('span');
-            wordCount.className = 'word-count';
-            wordCount.textContent = '0';
-
-            const charCount = document.createElement('span');
-            charCount.className = 'char-count';
-            charCount.textContent = '0';
-
-            stats.appendChild(wordCount);
-            stats.appendChild(document.createTextNode(' words · '));
-            stats.appendChild(charCount);
-            stats.appendChild(document.createTextNode(' characters'));
-
-            const copyBtn = document.createElement('button');
-            copyBtn.className = 'btn-copy';
-            copyBtn.textContent = 'Copy';
-            copyBtn.addEventListener('click', function() { copySection(this); });
-
-            const removeBtn = document.createElement('button');
-            removeBtn.className = 'btn-remove';
-            removeBtn.textContent = 'Remove';
-            removeBtn.addEventListener('click', function() { removeSection(this); });
-
-            const sectionButtons = document.createElement('div');
-            sectionButtons.className = 'section-buttons';
-            sectionButtons.appendChild(copyBtn);
-            sectionButtons.appendChild(removeBtn);
-
-            statsRow.appendChild(stats);
-            statsRow.appendChild(sectionButtons);
-
-            newSection.appendChild(textarea);
-            newSection.appendChild(statsRow);
-
-            sectionsContainer.appendChild(newSection);
-
-            if (initialText) {
-                updateStats(textarea);
-            }
-            textarea.focus();
-        }
-
-        function copySection(button) {
-            const section = button.closest('.section');
+        function count(section) {
             const text = section.querySelector('textarea').value;
-            navigator.clipboard.writeText(text).then(() => {
-                button.textContent = 'Copied!';
-                setTimeout(() => { button.textContent = 'Copy'; }, 1500);
-            }).catch(() => {
-                showStatus('Failed to copy to clipboard', 'error');
+            const counted = newlines.checked ? text : text.replaceAll('\n', '');
+            let characters = 0;
+            for (const _ of segmenter.segment(counted)) characters++;
+            section.querySelector('.words').textContent = (text.match(/\S+/g) || []).length;
+            section.querySelector('.characters').textContent = characters;
+        }
+
+        const countAll = () => [...sections.children].forEach(count);
+
+        // Section names follow their position, so they change when one is removed.
+        function number() {
+            boxes().forEach((box, i) => {
+                box.id = 'text-' + (i + 1);
+                const label = box.closest('section').querySelector('label');
+                label.htmlFor = box.id;
+                label.textContent = 'Section ' + (i + 1);
             });
         }
 
-        function removeSection(button) {
-            const section = button.closest('.section');
-            const sectionsContainer = document.getElementById('sections');
+        function addSection(text) {
+            const section = template.content.cloneNode(true).firstElementChild;
+            const box = section.querySelector('textarea');
+            box.value = text;
+            box.addEventListener('input', () => {
+                count(section);
+                tool.changed();
+            });
+            section.querySelector('.copy').addEventListener('click', () => copyText(box.value));
+            section.querySelector('.remove').addEventListener('click', () => removeSection(section));
+            sections.append(section);
+            count(section);
+            return box;
+        }
 
-            // Always keep at least one section
-            if (sectionsContainer.children.length > 1) {
+        function removeSection(section) {
+            if (sections.children.length > 1) {
                 section.remove();
-                updateURL();
+                number();
+                // The pressed button is gone, so give the keyboard a place to carry on from.
+                addButton.focus({ preventScroll: true });
             } else {
-                // If it's the last section, just clear it
-                const textarea = section.querySelector('textarea');
-                textarea.value = '';
-                updateStats(textarea);
+                section.querySelector('textarea').value = '';
+                count(section);
             }
+            tool.changed();
         }
 
-        function updateURL() {
-            const sectionsContainer = document.getElementById('sections');
-            const textareas = sectionsContainer.querySelectorAll('textarea');
-            const sections = Array.from(textareas).map(ta => ta.value);
+        // Keeps the texts from a link or saved work, and skips anything else.
+        function validState(texts, includeNewlines) {
+            const kept = Array.isArray(texts) ? texts.filter(text => typeof text === 'string') : [];
+            return kept.length ? { sections: kept, newlines: includeNewlines } : null;
+        }
 
-            // Only update URL if there's content
-            const hasContent = sections.some(text => text.trim() !== '');
-
-            if (hasContent) {
-                const encoded = encodeURIComponent(JSON.stringify(sections));
-
-                // Check URL length (keep it reasonable for silent updates)
-                if (encoded.length < MAX_URL_LENGTH) {
-                    window.history.replaceState({}, '', '?sections=' + encoded);
-                } else {
-                    // If too large, clear the URL
-                    window.history.replaceState({}, '', window.location.pathname);
+        const tool = createTool({
+            slug: 'word-character-counter',
+            sample: { sections: [SAMPLE], newlines: false },
+            empty: { sections: [''], newlines: false },
+            getState: () => ({ sections: boxes().map(box => box.value), newlines: newlines.checked }),
+            setState: state => {
+                newlines.checked = state.newlines;
+                sections.replaceChildren();
+                state.sections.forEach(addSection);
+                number();
+            },
+            toParams: state => state.sections.some(text => text.trim())
+                ? { sections: JSON.stringify(state.sections), newlines: state.newlines ? '1' : '' }
+                : {},
+            fromParams: params => {
+                try {
+                    return validState(JSON.parse(params.get('sections')), params.get('newlines') === '1');
+                } catch (e) {
+                    return null;
                 }
-            } else {
-                // Clear URL if no content
-                window.history.replaceState({}, '', window.location.pathname);
-            }
-        }
+            },
+            validate: state => validState(state.sections, state.newlines === true)
+        });
 
-        function shareURL() {
-            const sectionsContainer = document.getElementById('sections');
-            const textareas = sectionsContainer.querySelectorAll('textarea');
-            const sections = Array.from(textareas).map(ta => ta.value);
-
-            // Check if there's any content to share
-            const hasContent = sections.some(text => text.trim() !== '');
-            if (!hasContent) {
-                showStatus('Nothing to share - add some text first', 'error');
-                return;
-            }
-
-            const encoded = encodeURIComponent(JSON.stringify(sections));
-
-            // Calculate full URL length
-            const baseURL = window.location.origin + window.location.pathname;
-            const fullURLLength = baseURL.length + '?sections='.length + encoded.length;
-
-            // Check URL length - browsers typically support ~2000 chars, use safe limit
-            if (fullURLLength > MAX_URL_LENGTH) {
-                const currentChars = sections.reduce((sum, s) => sum + s.length, 0);
-                showStatus(
-                    'Content too large to share via URL (' + currentChars + ' characters). ' +
-                    'Try reducing the text or removing some sections.',
-                    'error'
-                );
-                return;
-            }
-
-            // Update the URL
-            const queryString = '?sections=' + encoded;
-            window.history.replaceState({}, '', queryString);
-
-            const fullURL = baseURL + queryString;
-
-            // Copy to clipboard
-            navigator.clipboard.writeText(fullURL).then(() => {
-                showStatus('Share URL copied to clipboard!', 'success');
-            }).catch(() => {
-                // Fallback: show URL in status for manual copy
-                showStatus('URL updated - copy from address bar to share', 'info');
-            });
-        }
-
-        // Initialize
-        loadFromURL();
+        addButton.addEventListener('click', () => {
+            const box = addSection('');
+            number();
+            box.focus();
+            tool.changed();
+        });
+        newlines.addEventListener('change', () => {
+            countAll();
+            tool.changed();
+        });
     </script>
 </body>
 </html>

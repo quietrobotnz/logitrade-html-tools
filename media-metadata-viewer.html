@@ -29,6 +29,10 @@
             background: var(--info-bg);
             border-color: var(--primary);
         }
+        .media-metadata-viewer .dropzone span {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
         .media-metadata-viewer .drop-hint {
             font-size: 0.85rem;
         }
@@ -53,10 +57,9 @@
             word-break: break-word;
         }
         .media-metadata-viewer .section-label {
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
+            font-family: var(--ui);
+            font-size: 0.82rem;
+            font-weight: 600;
             color: var(--muted);
             background: var(--surface-alt);
         }
@@ -72,6 +75,7 @@
 
     <div class="buttons">
         <button id="open" class="primary">Open file</button>
+        <span class="spacer"></span>
         <button id="share">Share URL</button>
         <button id="clear">Clear</button>
     </div>
@@ -130,9 +134,11 @@
         // ABOUTME: Media metadata viewer that previews photos, video, and audio and lists
         // ABOUTME: file, media, EXIF, and container metadata; a remote file is shareable via ?url=.
 
-        const STORAGE_KEY = 'media-metadata-viewer-state';
+        const { createTool, showStatus, copyText } = Tools;
+
         const MAX_URL_LENGTH = 1500;
-        const HEAD_READ = 2 * 1024 * 1024;
+        const HEAD_READ = 4 * 1024 * 1024;
+        const DROP_LABEL = 'Drop an image or video here, or click to choose a file';
         const IMAGE_BRANDS = { heic: 1, heix: 1, hevc: 1, hevx: 1, mif1: 1, msf1: 1, avif: 1, avis: 1 };
         const ISO_CONTAINERS = { moov: 1, trak: 1, mdia: 1, minf: 1, stbl: 1, udta: 1, edts: 1, moof: 1, traf: 1 };
 
@@ -145,77 +151,14 @@
             preview: document.getElementById('preview'),
             kindBadge: document.getElementById('kind-badge'),
             metaCard: document.getElementById('meta-card'),
-            metaBody: document.getElementById('meta-body'),
-            status: document.getElementById('status')
+            metaBody: document.getElementById('meta-body')
         };
 
-        let statusTimer = null;
         let objectUrl = null;
         let currentUrl = null;
         let copyTextValue = '';
-
-        function showStatus(message, type) {
-            clearTimeout(statusTimer);
-            els.status.textContent = message;
-            els.status.className = 'status ' + (type || 'info');
-            if (type !== 'error') {
-                statusTimer = setTimeout(() => {
-                    els.status.textContent = '';
-                    els.status.className = 'status';
-                }, 3000);
-            }
-        }
-
-        function copyText(text) {
-            if (!text) {
-                showStatus('Nothing to copy', 'info');
-                return;
-            }
-            navigator.clipboard.writeText(text)
-                .then(() => showStatus('Copied to clipboard', 'success'))
-                .catch(() => showStatus('Copy failed — select and copy manually', 'error'));
-        }
-
-        function buildQuery() {
-            const params = new URLSearchParams();
-            if (currentUrl) params.set('url', currentUrl);
-            return params.toString();
-        }
-
-        function shareURL() {
-            const qs = buildQuery();
-            if (!qs) {
-                showStatus('Nothing to share', 'info');
-                return;
-            }
-            if (qs.length > MAX_URL_LENGTH) {
-                showStatus('URL too long to share', 'error');
-                return;
-            }
-            const url = location.origin + location.pathname + '?' + qs;
-            history.replaceState({}, '', '?' + qs);
-            navigator.clipboard.writeText(url)
-                .then(() => showStatus('URL copied to clipboard', 'success'))
-                .catch(() => showStatus('URL updated — copy from address bar', 'info'));
-        }
-
-        function saveState() {
-            try {
-                if (currentUrl) {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify({ url: currentUrl }));
-                } else {
-                    localStorage.removeItem(STORAGE_KEY);
-                }
-            } catch (e) { /* private browsing, quota */ }
-        }
-
-        function loadState() {
-            try {
-                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || null;
-            } catch (e) {
-                return null;
-            }
-        }
+        // Counts the files opened, so a slow one can tell that another has replaced it.
+        let latestJob = 0;
 
         function revokeObjectUrl() {
             if (objectUrl) {
@@ -224,21 +167,14 @@
             }
         }
 
-        function clearAll() {
+        function resetView() {
             revokeObjectUrl();
-            currentUrl = null;
-            copyTextValue = '';
             els.file.value = '';
-            els.url.value = '';
             els.preview.replaceChildren();
-            els.metaBody.replaceChildren();
             els.previewCard.hidden = true;
-            els.metaCard.hidden = true;
             els.kindBadge.textContent = '';
-            els.dropLabel.textContent = 'Drop an image or video here, or click to choose a file';
-            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-            history.replaceState({}, '', location.pathname);
-            showStatus('Cleared', 'success');
+            els.dropLabel.textContent = DROP_LABEL;
+            renderMeta([]);
         }
 
         function isValidHttpUrl(value) {
@@ -675,53 +611,51 @@
             });
         }
 
-        async function readHeadAndTail(file) {
-            if (file.size <= HEAD_READ * 2) return [await file.arrayBuffer()];
-            const head = await file.slice(0, HEAD_READ).arrayBuffer();
-            const tail = await file.slice(file.size - HEAD_READ).arrayBuffer();
-            return [head, tail];
+        // The boxes that describe an ISO file (MP4, MOV, HEIC), joined up. Skips from box to box,
+        // because the description often sits after gigabytes of video.
+        async function readIsoDescription(file) {
+            const wanted = [];
+            let offset = 0;
+            for (let i = 0; i < 1000 && offset + 8 <= file.size; i++) {
+                const head = await file.slice(offset, offset + 16).arrayBuffer();
+                const view = new DataView(head);
+                const type = ascii(new Uint8Array(head), 4, 4);
+                let size = view.getUint32(0);
+                if (size === 1 && head.byteLength === 16) size = view.getUint32(8) * 0x100000000 + view.getUint32(12);
+                else if (size === 0) size = file.size - offset;
+                if (size < 8 || offset + size > file.size) break;
+                if (type === 'ftyp' || type === 'moov') wanted.push(file.slice(offset, offset + size));
+                if (type === 'moov') break;
+                offset += size;
+            }
+            return new Blob(wanted).arrayBuffer();
         }
 
-        async function inspectFile(file, opts) {
-            opts = opts || {};
-            const sniffBuf = await file.slice(0, 16).arrayBuffer();
-            const sniffed = sniffKind(new Uint8Array(sniffBuf));
-            let kind = detectKind(file, sniffed);
-
-            const chunks = await readHeadAndTail(file);
-            let iso = parseIsoBmff(chunks[0]);
-            if ((!iso || !iso.major) && chunks[1]) iso = parseIsoBmff(chunks[1]);
-            if (iso && iso.major && IMAGE_BRANDS[iso.major]) kind = 'image';
+        // `job` and `url` are for a file from the web, which openUrl() has already started.
+        async function inspectFile(file, { url = null, job = ++latestJob } = {}) {
+            const sniffed = sniffKind(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
+            const head = await file.slice(0, HEAD_READ).arrayBuffer();
+            const iso = parseIsoBmff(await readIsoDescription(file));
+            if (job !== latestJob) return;
+            const kind = iso && IMAGE_BRANDS[iso.major] ? 'image' : detectKind(file, sniffed);
 
             revokeObjectUrl();
             objectUrl = URL.createObjectURL(file);
             const previewEl = setPreview(kind, objectUrl, file.name);
-
-            currentUrl = opts.url || null;
-            if (currentUrl) {
-                els.url.value = currentUrl;
-                const qs = buildQuery();
-                if (qs && qs.length <= MAX_URL_LENGTH) history.replaceState({}, '', '?' + qs);
-                saveState();
-            } else {
-                els.url.value = '';
-                try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-                history.replaceState({}, '', location.pathname);
-            }
 
             const fileRows = [
                 ['File name', file.name || ''],
                 ['File size', formatBytes(file.size)],
                 ['MIME type', file.type || 'unknown']
             ];
-            if (opts.url) fileRows.push(['Source URL', opts.url, opts.url]);
+            if (url) fileRows.push(['Source URL', url, url]);
             if (file.lastModified) {
                 fileRows.push(['Last modified', new Date(file.lastModified).toISOString()]);
             }
 
             const mediaRows = await mediaElementInfo(previewEl, kind);
-            const pngRows = parsePng(chunks[0]) || [];
-            const wavRows = parseWav(chunks[0]) || [];
+            const pngRows = parsePng(head) || [];
+            const wavRows = parseWav(head) || [];
             const containerRows = isoRows(iso);
 
             let embedded = null;
@@ -730,6 +664,7 @@
                 try { embedded = await exifr.parse(file, true); } catch (e) { embedded = null; }
                 try { gps = await exifr.gps(file); } catch (e) { gps = null; }
             }
+            if (job !== latestJob) return;
             const embeddedRows = flattenObject(embedded).filter(function (row) {
                 return row[1] !== '' && row[1] !== '{}' && row[1] !== '[]';
             });
@@ -747,27 +682,48 @@
             addSection(sections, 'Container', containerRows.concat(pngRows, wavRows));
             addSection(sections, 'Embedded tags', embeddedRows);
             renderMeta(sections);
-
-            if (opts.fromQuery) showStatus('Loaded from URL', 'info');
         }
 
-        async function loadFromUrl(url, fromQuery) {
+        // Opens a file from the person's computer. It never goes into the address or saved work.
+        function openFile(file) {
+            currentUrl = null;
+            els.url.value = '';
+            inspectFile(file);
+            tool.changed();
+        }
+
+        function openTypedUrl() {
+            const url = els.url.value.trim();
             if (!isValidHttpUrl(url)) {
                 showStatus('Invalid URL', 'error');
                 return;
             }
-            showStatus('Loading…', 'info');
+            openUrl(url);
+            tool.changed();
+        }
+
+        async function openUrl(url, fromLink = false) {
+            const job = ++latestJob;
+            currentUrl = url;
+            els.url.value = url;
+            showStatus('Loading…');
+            let file = null;
             try {
                 const res = await fetch(url);
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const blob = await res.blob();
-                let name = url.split('/').pop().split('?')[0] || 'media';
-                try { name = decodeURIComponent(name); } catch (e) { /* keep raw */ }
-                const file = new File([blob], name, { type: blob.type, lastModified: Date.now() });
-                await inspectFile(file, { url: url, fromQuery: fromQuery });
-            } catch (e) {
-                await inspectRemotePreview(url, fromQuery);
-            }
+                file = new File([blob], nameFromUrl(url), { type: blob.type, lastModified: Date.now() });
+            } catch (e) { /* the site may still let the browser show it */ }
+            if (job !== latestJob) return;
+            const problem = file ? await inspectFile(file, { url, job }) : await inspectRemotePreview(url, job);
+            if (job !== latestJob) return;
+            if (problem) showStatus(...problem);
+            else showStatus(fromLink ? 'Loaded from URL' : '');
+        }
+
+        function nameFromUrl(url) {
+            const name = url.split('/').pop().split('?')[0] || 'media';
+            try { return decodeURIComponent(name); } catch (e) { return name; }
         }
 
         function guessKindFromUrl(url) {
@@ -778,29 +734,26 @@
             return 'image';
         }
 
-        async function inspectRemotePreview(url, fromQuery) {
+        // Shows media that this page may display but not read. Returns the message to show.
+        async function inspectRemotePreview(url, job) {
             const kind = guessKindFromUrl(url);
             revokeObjectUrl();
-            currentUrl = url;
-            els.url.value = url;
-            const qs = buildQuery();
-            if (qs && qs.length <= MAX_URL_LENGTH) history.replaceState({}, '', '?' + qs);
-            saveState();
-            const el = setPreview(kind, url, url.split('/').pop().split('?')[0] || url);
+            const el = setPreview(kind, url, nameFromUrl(url));
             const mediaRows = await mediaElementInfo(el, kind);
-            if (!mediaRows.length && (!el || (kind === 'image' && !el.naturalWidth))) {
-                showStatus('Could not load media from that URL', 'error');
-                return;
+            if (job !== latestJob) return null;
+            if (kind === 'image' ? !el.naturalWidth : el.error) {
+                resetView();
+                return ['Could not load media from that URL', 'error'];
             }
             const sections = [];
             addSection(sections, 'File', [['Source URL', url, url], ['MIME type', 'unknown (CORS blocked)']]);
             addSection(sections, 'Media', mediaRows);
             renderMeta(sections);
-            if (fromQuery) showStatus('Loaded from URL', 'info');
-            else showStatus('Preview only — the host blocked a full metadata read', 'warning');
+            return ['Preview only — the host blocked a full metadata read', 'warning'];
         }
 
         function loadSample() {
+            const job = ++latestJob;
             const canvas = document.createElement('canvas');
             canvas.width = 640;
             canvas.height = 360;
@@ -817,9 +770,9 @@
             ctx.fillStyle = 'rgba(255,255,255,0.85)';
             ctx.fillText('Sample image · 640 × 360', 40, 196);
             canvas.toBlob(function (blob) {
-                if (!blob) return;
+                if (!blob || job !== latestJob) return;
                 const file = new File([blob], 'sample.png', { type: 'image/png', lastModified: Date.UTC(2026, 7, 30) });
-                inspectFile(file, {});
+                inspectFile(file, { job });
             }, 'image/png');
         }
 
@@ -827,67 +780,87 @@
             els.file.click();
         }
 
-        function init() {
-            const param = new URLSearchParams(location.search).get('url');
-            if (typeof param === 'string' && isValidHttpUrl(param)) {
-                els.url.value = param;
-                loadFromUrl(param, true);
-            } else {
-                const saved = loadState();
-                if (saved && isValidHttpUrl(saved.url)) {
-                    els.url.value = saved.url;
-                    loadFromUrl(saved.url, false);
-                } else {
-                    loadSample();
+        // ---- State: sharing, saving and Clear --------------------------------
+        const urlState = url => isValidHttpUrl(url) ? { url } : null;
+
+        const tool = createTool({
+            slug: 'media-metadata-viewer',
+            sample: { sample: true },
+            empty: {},
+            getState: () => ({ url: currentUrl }),
+            setState: state => {
+                latestJob++; // drops a download still running
+                currentUrl = null;
+                els.url.value = '';
+                if (state.url) openUrl(state.url, state.fromLink);
+                else if (state.sample) loadSample();
+                else resetView();
+            },
+            toParams: state => ({ url: state.url }),
+            fromParams: params => {
+                const state = urlState(params.get('url'));
+                return state && { ...state, fromLink: true };
+            },
+            validate: state => urlState(state.url),
+            fromLegacy: text => {
+                try {
+                    return urlState(JSON.parse(text).url);
+                } catch (e) {
+                    return null;
                 }
             }
+        });
 
-            document.getElementById('open').addEventListener('click', openPicker);
-            document.getElementById('share').addEventListener('click', shareURL);
-            document.getElementById('clear').addEventListener('click', clearAll);
-            document.getElementById('copy').addEventListener('click', function () { copyText(copyTextValue); });
-            document.getElementById('load-url').addEventListener('click', function () { loadFromUrl(els.url.value.trim(), false); });
-            els.url.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    loadFromUrl(els.url.value.trim(), false);
-                }
-            });
-            els.file.addEventListener('change', function () {
-                if (els.file.files && els.file.files[0]) inspectFile(els.file.files[0], {});
-            });
-            els.dropzone.addEventListener('click', openPicker);
-            els.dropzone.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    openPicker();
-                }
-            });
-            els.dropzone.addEventListener('dragover', function (e) {
-                e.preventDefault();
-                els.dropzone.classList.add('dragover');
-            });
-            els.dropzone.addEventListener('dragleave', function () {
-                els.dropzone.classList.remove('dragover');
-            });
-            document.addEventListener('paste', function (e) {
-                if (e.target === els.url) return;
-                const files = e.clipboardData && e.clipboardData.files;
-                if (files && files[0]) {
-                    e.preventDefault();
-                    inspectFile(files[0], {});
-                }
-            });
-            document.addEventListener('dragover', function (e) { e.preventDefault(); });
-            document.addEventListener('drop', function (e) {
-                e.preventDefault();
-                els.dropzone.classList.remove('dragover');
-                const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-                if (f) inspectFile(f, {});
-            });
+        // Times in a photo have no time zone. The library reads them as the viewer's own, which
+        // shifts them, so keep them as the camera wrote them: "2024:05:17 10:20:30".
+        if (typeof exifr !== 'undefined') {
+            for (const [block, tag] of [['ifd0', 0x0132], ['exif', 0x9003], ['exif', 0x9004]]) {
+                exifr.tagRevivers.get(block).set(tag, time => String(time).trim().replace(/^(\d+):(\d+):/, '$1-$2-'));
+            }
         }
 
-        init();
+        // ---- Events ----------------------------------------------------------
+        document.getElementById('open').addEventListener('click', openPicker);
+        document.getElementById('copy').addEventListener('click', function () { copyText(copyTextValue); });
+        document.getElementById('load-url').addEventListener('click', openTypedUrl);
+        els.url.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                openTypedUrl();
+            }
+        });
+        els.file.addEventListener('change', function () {
+            if (els.file.files && els.file.files[0]) openFile(els.file.files[0]);
+        });
+        els.dropzone.addEventListener('click', openPicker);
+        els.dropzone.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openPicker();
+            }
+        });
+        els.dropzone.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            els.dropzone.classList.add('dragover');
+        });
+        els.dropzone.addEventListener('dragleave', function () {
+            els.dropzone.classList.remove('dragover');
+        });
+        document.addEventListener('paste', function (e) {
+            if (e.target === els.url) return;
+            const files = e.clipboardData && e.clipboardData.files;
+            if (files && files[0]) {
+                e.preventDefault();
+                openFile(files[0]);
+            }
+        });
+        document.addEventListener('dragover', function (e) { e.preventDefault(); });
+        document.addEventListener('drop', function (e) {
+            e.preventDefault();
+            els.dropzone.classList.remove('dragover');
+            const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f) openFile(f);
+        });
     </script>
 </body>
 </html>

@@ -12,8 +12,8 @@ Pick a color visually and convert freely between hex, RGB, and HSL, or sample an
 - **Image eyedropper** - Load an image via the file picker, drag-and-drop, or clipboard paste, then hover with a magnifier loupe and click to pick a pixel - works in every browser
 - **Copy buttons** - Copy the `#hex`, `rgb(...)`, or `hsl(...)` string with one click
 - **Recent colors** - Your last eight picks are saved and can be re-selected with a click; re-picking moves a color back to the front
-- **URL sharing** - The address bar always carries the current color as `?color=`, and **Share URL** copies the link
-- **localStorage** - Remembers your current color and recent colors between sessions
+- **URL sharing** - The address bar follows the current color as `?color=`, and **Share URL** copies the link
+- **localStorage** - Remembers your current color and recent colors between sessions; **Reset** clears both
 
 ## Usage
 
@@ -26,7 +26,7 @@ Pick a color visually and convert freely between hex, RGB, and HSL, or sample an
 
 ## URL Parameters
 
-- `?color=RRGGBB` - Loads the tool with the given hex color (with or without a leading `#`)
+- `?color=RRGGBB` - Loads the tool with the given hex color (three or six digits, with or without a leading `#`)
 
 ## Technical Notes
 
@@ -44,3 +44,5 @@ Pick a color visually and convert freely between hex, RGB, and HSL, or sample an
 ## Updated
 
 2026-08-09 - Image eyedropper with magnifier loupe, keyboard accessibility, CSS color paste, and fixes for stuck drags, recents flooding, sticky error messages, and stale share URLs
+
+2026-12-25 - Moved to the shared themes and script. Added Reset, and taking S % to 0 and back returns to the same color.

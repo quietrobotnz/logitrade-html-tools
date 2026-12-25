@@ -4,409 +4,268 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Color Picker - tools.julianwyngaard.dev</title>
+    <link rel="stylesheet" href="tools.css">
+    <script src="tools.js"></script>
     <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 1rem;
-            line-height: 1.6;
-            color: #333;
-        }
-        h1 {
-            margin-bottom: 0.5rem;
-        }
-        .back-link {
-            display: inline-block;
-            margin-bottom: 1rem;
-            color: #0066cc;
-            text-decoration: none;
-        }
-        .back-link:hover {
-            text-decoration: underline;
-        }
-        button {
-            padding: 0.5rem 1rem;
-            font-size: 1rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            background: #f5f5f5;
-            cursor: pointer;
-        }
-        button:hover {
-            background: #e5e5e5;
-        }
-        button.primary {
-            background: #0066cc;
-            color: white;
-            border-color: #0066cc;
-        }
-        button.primary:hover {
-            background: #0055aa;
-        }
-        .layout {
+        .picker-body {
             display: flex;
-            gap: 2rem;
-            flex-wrap: wrap;
-            align-items: flex-start;
+            flex-direction: column;
+            gap: 1rem;
+            height: 100%;
         }
-        .picker {
-            flex: 1 1 300px;
-            min-width: 260px;
-            max-width: 360px;
-        }
-        .controls {
-            flex: 1 1 300px;
-            min-width: 260px;
-        }
-        .sv-square {
+
+        .picker-square,
+        .picker-hue {
             position: relative;
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            border-radius: 6px;
-            border: 1px solid #ccc;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            touch-action: none;
+        }
+
+        .picker-square {
+            flex: 1;
+            min-height: 20rem;
             cursor: crosshair;
-            touch-action: none;
             background:
-                linear-gradient(to top, #000, rgba(0, 0, 0, 0)),
-                linear-gradient(to right, #fff, var(--hue, #f00));
+                linear-gradient(to top, #000, transparent), /* fixed: black is zero brightness */
+                linear-gradient(to right, #fff, var(--hue)); /* fixed: white is zero saturation */
         }
-        .sv-square:focus-visible,
-        .hue-slider:focus-visible {
-            outline: 2px solid #0066cc;
-            outline-offset: 2px;
-        }
-        .sv-thumb {
-            position: absolute;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            border: 2px solid #fff;
-            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
-            transform: translate(-50%, -50%);
-            pointer-events: none;
-        }
-        .hue-slider {
-            position: relative;
-            width: 100%;
-            height: 22px;
-            margin-top: 1rem;
-            border-radius: 4px;
-            border: 1px solid #ccc;
+
+        .picker-hue {
+            height: 1.75rem;
             cursor: pointer;
-            touch-action: none;
-            background: linear-gradient(to right,
-                #ff0000 0%, #ffff00 17%, #00ff00 33%,
-                #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+            background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); /* fixed: the colour wheel */
         }
-        .hue-thumb {
+
+        .picker-thumb {
             position: absolute;
             top: 50%;
-            width: 10px;
-            height: 26px;
-            border-radius: 3px;
-            border: 2px solid #fff;
-            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+            width: 1.1rem;
+            height: 1.1rem;
+            border: 2px solid #fff; /* fixed: has to show on any colour */
+            border-radius: var(--radius-pill);
+            box-shadow: 0 0 0 1px #000; /* fixed: has to show on any colour */
             transform: translate(-50%, -50%);
             pointer-events: none;
         }
-        .preview {
+
+        .picker-hue .picker-thumb {
+            width: 0.7rem;
+            height: 2rem;
+        }
+
+        .picker-current {
             display: flex;
             align-items: center;
             gap: 1rem;
-            margin-bottom: 1rem;
+            margin-bottom: 1.25rem;
         }
-        .swatch {
-            width: 72px;
-            height: 72px;
-            border-radius: 6px;
-            border: 1px solid #ccc;
-            flex-shrink: 0;
-            background-image:
-                linear-gradient(45deg, #ddd 25%, transparent 25%),
-                linear-gradient(-45deg, #ddd 25%, transparent 25%),
-                linear-gradient(45deg, transparent 75%, #ddd 75%),
-                linear-gradient(-45deg, transparent 75%, #ddd 75%);
-            background-size: 16px 16px;
-            background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+
+        .picker-swatch {
+            width: 5rem;
+            height: 5rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
         }
-        .swatch-fill {
-            width: 100%;
-            height: 100%;
-            border-radius: 5px;
-        }
-        .preview-hex {
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-            font-size: 1.5rem;
+
+        .picker-hex {
+            font-family: var(--mono);
+            font-size: 1.6rem;
             font-weight: 600;
-            letter-spacing: 0.5px;
         }
-        .field {
-            margin-bottom: 1rem;
-        }
-        .field > label {
-            display: block;
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: #555;
-            margin-bottom: 0.25rem;
-        }
-        .field-row {
-            display: flex;
+
+        /* Name, three numbers, Copy. The hex field spans the numbers, so all three rows line up. */
+        .picker-row {
+            display: grid;
+            grid-template-columns: 2.5rem repeat(3, minmax(0, 1fr)) auto;
+            align-items: end;
             gap: 0.5rem;
-            /* Bottom-align so the Copy button lines up with the inputs, not the
-               centre of the channel columns (which include the R/G/B labels). */
-            align-items: flex-end;
-        }
-        input[type="text"],
-        input[type="number"] {
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-            font-size: 1rem;
-            padding: 0.5rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            color: #333;
-        }
-        input[type="text"]:focus,
-        input[type="number"]:focus {
-            outline: none;
-            border-color: #0066cc;
-        }
-        input.invalid {
-            border-color: #c0392b;
-            background: #fdf0ef;
-        }
-        .hex-input {
-            flex: 1;
-            text-transform: lowercase;
-        }
-        .channel {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 0.2rem;
-        }
-        .channel span {
-            font-size: 0.75rem;
-            color: #888;
-            text-align: center;
-        }
-        .channel input {
-            width: 100%;
-            text-align: center;
-        }
-        .copy-btn {
-            padding: 0.5rem 0.75rem;
-            font-size: 0.85rem;
-        }
-        .actions {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-top: 0.5rem;
-        }
-        .recents {
-            margin-top: 1.5rem;
-        }
-        .recents h2 {
-            font-size: 0.9rem;
-            color: #555;
-            margin-bottom: 0.5rem;
-        }
-        .recents-row {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-        .recent-swatch {
-            width: 32px;
-            height: 32px;
-            border-radius: 4px;
-            border: 1px solid #ccc;
-            cursor: pointer;
-            padding: 0;
-            transition: transform 0.1s ease;
-        }
-        .recent-swatch:hover {
-            transform: scale(1.08);
-        }
-        .recent-swatch:focus-visible {
-            outline: 2px solid #0066cc;
-            outline-offset: 2px;
-        }
-        .recents-empty {
-            color: #999;
-            font-size: 0.9rem;
-        }
-        .status {
-            margin-top: 1rem;
-            padding: 0.5rem;
-            border-radius: 4px;
-            font-size: 0.9rem;
-        }
-        .status.success { background: #d4edda; color: #155724; }
-        .status.error { background: #f8d7da; color: #721c24; }
-        .status.info { background: #e7f3ff; color: #004085; }
-        .status:empty { display: none; }
-        .eyedropper-note {
-            font-size: 0.85rem;
-            color: #888;
-            margin-top: 0.5rem;
-        }
-        .image-picker {
-            margin-top: 1.5rem;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            padding: 1rem;
-        }
-        .image-picker-head {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
             margin-bottom: 0.75rem;
         }
-        .image-picker-head h2 {
-            font-size: 1rem;
+
+        .picker-row > :first-child {
+            align-self: end;
+            font-family: var(--ui);
+            font-size: 0.88rem;
+            font-weight: 600;
+            line-height: 2.5rem;
+        }
+
+        .picker-row input {
+            width: 100%;
+            font-family: var(--mono);
+        }
+
+        .picker-row input[type="text"] { grid-column: span 3; }
+        .picker-row button { min-height: 2.5rem; }
+
+        .picker-row input[aria-invalid="true"] {
+            color: var(--err-ink);
+            background: var(--err-bg);
+            border-color: var(--err-ink);
+        }
+
+        .picker-channel {
+            font-size: 0.82rem;
+            font-weight: 400;
+            color: var(--muted);
+        }
+
+        .picker-recents h2 {
+            margin: 1.25rem 0 0.5rem;
+            font-family: var(--ui);
+            font-size: 0.88rem;
+            letter-spacing: 0;
+        }
+
+        .picker-recents div {
+            display: grid;
+            grid-template-columns: repeat(8, minmax(0, 2.75rem));
+            gap: 0.5rem;
+            min-height: 2.75rem;
+        }
+
+        .picker-recents p {
+            grid-column: 1 / -1;
             margin: 0;
-            flex: 1;
+            font-size: 0.9rem;
+            color: var(--muted);
         }
-        .image-pick-swatch {
-            width: 22px;
-            height: 22px;
-            border-radius: 4px;
-            border: 1px solid #ccc;
-            flex-shrink: 0;
+
+        .picker-recents button {
+            min-height: 2.75rem;
+            padding: 0;
         }
-        .image-pick-hex {
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-            font-size: 0.95rem;
+
+        .picker-sample {
+            width: 1.5rem;
+            height: 1.5rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
         }
-        .image-canvas-wrap {
+
+        .picker-image {
             position: relative;
+            margin-bottom: 0.5rem;
         }
-        #image-canvas {
+
+        .picker-image > canvas {
             display: block;
             max-width: 100%;
             height: auto;
-            border-radius: 4px;
             cursor: crosshair;
             touch-action: none;
         }
-        .loupe {
+
+        .picker-loupe {
             position: absolute;
-            width: 110px;
-            height: 110px;
-            border-radius: 50%;
-            border: 2px solid #fff;
-            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
             overflow: hidden;
+            border: 2px solid #fff; /* fixed: has to show on any picture */
+            border-radius: var(--radius-pill);
+            box-shadow: 0 0 0 1px #000; /* fixed: has to show on any picture */
             pointer-events: none;
         }
-        .image-hint {
-            font-size: 0.85rem;
-            color: #888;
-            margin: 0.5rem 0 0;
-        }
-        footer {
-            margin-top: 2rem;
-            padding-top: 1rem;
-            border-top: 1px solid #eee;
-            color: #666;
+
+        .picker-loupe canvas { display: block; }
+
+        .picker-hint {
+            margin: 0;
             font-size: 0.9rem;
+            color: var(--muted);
         }
+
         @media (max-width: 640px) {
-            .picker { max-width: none; }
+            .picker-square { min-height: 15rem; }
+            .picker-row > :first-child { line-height: 2.75rem; }
+            .picker-row button { min-height: 2.75rem; }
         }
     </style>
 </head>
 <body>
-    <a href="index.html" class="back-link">&larr; All Tools</a>
+    <site-header></site-header>
     <h1>Color Picker</h1>
-    <p>Pick a color visually, convert between hex, RGB, and HSL, or sample a color from your screen or an image.</p>
+    <p class="lede">Pick a color, type one in any format, or sample one from your screen or an image.</p>
 
-    <div class="layout">
-        <div class="picker">
-            <div class="sv-square" id="sv-square" tabindex="0" role="slider"
-                 aria-label="Saturation and brightness" aria-valuemin="0" aria-valuemax="100">
-                <div class="sv-thumb" id="sv-thumb"></div>
-            </div>
-            <div class="hue-slider" id="hue-slider" tabindex="0" role="slider"
-                 aria-label="Hue" aria-valuemin="0" aria-valuemax="360">
-                <div class="hue-thumb" id="hue-thumb"></div>
-            </div>
-            <div class="actions">
-                <button class="primary" id="eyedropper-btn">&#128167; Pick from screen</button>
-                <button id="image-btn">Pick from image</button>
-                <button id="share-btn">Share URL</button>
-                <input type="file" id="image-file" accept="image/*" hidden>
-            </div>
-            <p class="eyedropper-note" id="eyedropper-note" hidden>
-                Your browser doesn't support the screen eyedropper &mdash; use
-                <strong>Pick from image</strong> to sample from a screenshot instead.
-            </p>
-        </div>
-
-        <div class="controls">
-            <div class="preview">
-                <div class="swatch"><div class="swatch-fill" id="swatch-fill"></div></div>
-                <div class="preview-hex" id="preview-hex">#0066cc</div>
-            </div>
-
-            <div class="field">
-                <label for="hex-input">HEX</label>
-                <div class="field-row">
-                    <input type="text" class="hex-input" id="hex-input" spellcheck="false" autocomplete="off"
-                           title="Accepts any CSS color: #hex, rgb(), hsl(), or a color name">
-                    <button class="copy-btn" data-copy="hex">Copy</button>
-                </div>
-            </div>
-
-            <div class="field">
-                <label>RGB</label>
-                <div class="field-row">
-                    <label class="channel"><span>R</span><input type="number" id="rgb-r" min="0" max="255"></label>
-                    <label class="channel"><span>G</span><input type="number" id="rgb-g" min="0" max="255"></label>
-                    <label class="channel"><span>B</span><input type="number" id="rgb-b" min="0" max="255"></label>
-                    <button class="copy-btn" data-copy="rgb">Copy</button>
-                </div>
-            </div>
-
-            <div class="field">
-                <label>HSL</label>
-                <div class="field-row">
-                    <label class="channel"><span>H</span><input type="number" id="hsl-h" min="0" max="360"></label>
-                    <label class="channel"><span>S%</span><input type="number" id="hsl-s" min="0" max="100"></label>
-                    <label class="channel"><span>L%</span><input type="number" id="hsl-l" min="0" max="100"></label>
-                    <button class="copy-btn" data-copy="hsl">Copy</button>
-                </div>
-            </div>
-
-            <div class="recents">
-                <h2>Recent colors</h2>
-                <div class="recents-row" id="recents-row">
-                    <span class="recents-empty">Colors you pick will appear here.</span>
-                </div>
-            </div>
-        </div>
+    <div class="buttons">
+        <button id="eyedropper" class="primary">Pick from screen</button>
+        <button id="open-image">Pick from image</button>
+        <input id="image-file" type="file" accept="image/*" aria-label="Image to pick from" hidden>
+        <span class="spacer"></span>
+        <button id="share">Share URL</button>
+        <button id="clear">Reset</button>
     </div>
+    <p id="eyedropper-note" class="picker-hint lede" hidden>
+        Your browser doesn't support the screen eyedropper. Take a screenshot and use Pick from image instead.
+    </p>
 
-    <div class="image-picker" id="image-picker" hidden>
-        <div class="image-picker-head">
-            <h2>Pick from image</h2>
-            <div class="image-pick-swatch" id="image-pick-swatch"></div>
-            <span class="image-pick-hex" id="image-pick-hex"></span>
-            <button id="image-close">Close</button>
-        </div>
-        <div class="image-canvas-wrap">
-            <canvas id="image-canvas" role="img" aria-label="Loaded image; move the pointer to magnify and click to pick a color"></canvas>
-            <div class="loupe" id="loupe" hidden>
-                <canvas id="loupe-canvas" width="110" height="110"></canvas>
+    <main class="panes">
+        <section class="card" aria-label="Picker">
+            <div class="card-body picker-body">
+                <div id="sv-square" class="picker-square" tabindex="0" role="slider"
+                     aria-label="Saturation and brightness" aria-valuemin="0" aria-valuemax="100">
+                    <div id="sv-thumb" class="picker-thumb"></div>
+                </div>
+                <div id="hue-slider" class="picker-hue" tabindex="0" role="slider"
+                     aria-label="Hue" aria-valuemin="0" aria-valuemax="360">
+                    <div id="hue-thumb" class="picker-thumb"></div>
+                </div>
             </div>
+        </section>
+
+        <section class="card" aria-label="Values">
+            <div class="card-body">
+                <div class="picker-current">
+                    <div id="swatch-fill" class="picker-swatch"></div>
+                    <div id="preview-hex" class="picker-hex"></div>
+                </div>
+
+                <div class="picker-row">
+                    <label for="hex-input">HEX</label>
+                    <input id="hex-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off"
+                           title="Accepts any CSS color: #hex, rgb(), hsl() or a name">
+                    <button class="small" data-copy="hex" aria-label="Copy HEX">Copy</button>
+                </div>
+                <div class="picker-row" role="group" aria-label="RGB">
+                    <span>RGB</span>
+                    <label class="picker-channel">R<input id="rgb-r" type="number" min="0" max="255"></label>
+                    <label class="picker-channel">G<input id="rgb-g" type="number" min="0" max="255"></label>
+                    <label class="picker-channel">B<input id="rgb-b" type="number" min="0" max="255"></label>
+                    <button class="small" data-copy="rgb" aria-label="Copy RGB">Copy</button>
+                </div>
+                <div class="picker-row" role="group" aria-label="HSL">
+                    <span>HSL</span>
+                    <label class="picker-channel">H<input id="hsl-h" type="number" min="0" max="360"></label>
+                    <label class="picker-channel">S %<input id="hsl-s" type="number" min="0" max="100"></label>
+                    <label class="picker-channel">L %<input id="hsl-l" type="number" min="0" max="100"></label>
+                    <button class="small" data-copy="hsl" aria-label="Copy HSL">Copy</button>
+                </div>
+
+                <div class="picker-recents">
+                    <h2>Recent colors</h2>
+                    <div id="recents-row"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <section id="image-picker" class="card" aria-label="Pick from image" hidden>
+        <div class="card-header">
+            <span>Image</span>
+            <div id="image-pick-swatch" class="picker-sample" hidden></div>
+            <span id="image-pick-hex" class="mono"></span>
+            <span class="spacer"></span>
+            <button id="image-close" class="small">Close</button>
         </div>
-        <p class="image-hint">Hover to magnify, click to pick a color. Press Esc or Close to dismiss.
-            You can also drop an image anywhere on the page or paste one from the clipboard.</p>
-    </div>
+        <div class="card-body">
+            <div class="picker-image">
+                <canvas id="image-canvas" role="img" aria-label="Your image. Click to pick a color"></canvas>
+                <div id="loupe" class="picker-loupe" hidden>
+                    <canvas id="loupe-canvas" width="110" height="110"></canvas>
+                </div>
+            </div>
+            <p class="picker-hint">Click to pick a color. You can also paste an image, or drop one anywhere on the page.</p>
+        </div>
+    </section>
 
     <div id="status" class="status" role="status" aria-live="polite"></div>
 
@@ -416,686 +275,433 @@
     </footer>
 
     <script>
-        // ABOUTME: Interactive color picker with a saturation/value square, hue slider, and screen/image eyedroppers
-        // ABOUTME: Converts between hex, RGB, and HSL with URL sharing and localStorage-backed recent colors
+        // ABOUTME: Color picker with a saturation and brightness square, a hue slider, and screen and image eyedroppers.
+        // ABOUTME: Converts between hex, RGB and HSL and keeps recent colors; tools.js handles sharing and saving.
 
-        const STORAGE_KEY = 'color-picker-state';
+        const { createTool, showStatus, copyText } = Tools;
+
+        const SLUG = 'color-picker';
+        const DEFAULT = '#0066cc';
         const MAX_RECENTS = 8;
+        const SETTLE_DELAY = 800;
+        const MAX_IMAGE_SIDE = 4096; // enormous photos would pass the browser's canvas limits
+        const LOUPE_PIXELS = 11;     // image pixels across the magnifier
 
-        // ---- color math ----
+        const byId = id => document.getElementById(id);
+        const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 
-        function clamp(n, min, max) {
-            return Math.min(max, Math.max(min, n));
-        }
-
+        // ---- Color conversion ------------------------------------------------
+        // RGB is [0–255 × 3]. HSV and HSL are [0–360, 0–1, 0–1].
         function hexToRgb(hex) {
-            let h = hex.trim().replace(/^#/, '');
-            if (/^[0-9a-fA-F]{3}$/.test(h)) {
-                h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+            let digits = String(hex).trim().replace(/^#/, '');
+            if (/^[0-9a-f]{3}$/i.test(digits)) digits = digits.replace(/./g, '$&$&');
+            return /^[0-9a-f]{6}$/i.test(digits) ? digits.match(/../g).map(pair => parseInt(pair, 16)) : null;
+        }
+
+        const rgbToHex = rgb => '#' + rgb.map(n => n.toString(16).padStart(2, '0')).join('');
+
+        function rgbToHsv(rgb) {
+            const [r, g, b] = rgb.map(n => n / 255);
+            const max = Math.max(r, g, b);
+            const range = max - Math.min(r, g, b);
+            let sector = 0;
+            if (range) {
+                if (max === r) sector = (g - b) / range;
+                else if (max === g) sector = (b - r) / range + 2;
+                else sector = (r - g) / range + 4;
             }
-            if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
-            return {
-                r: parseInt(h.slice(0, 2), 16),
-                g: parseInt(h.slice(2, 4), 16),
-                b: parseInt(h.slice(4, 6), 16),
-            };
+            return [(sector * 60 + 360) % 360, max && range / max, max];
         }
 
-        function rgbToHex(r, g, b) {
-            const to = (n) => clamp(Math.round(n), 0, 255).toString(16).padStart(2, '0');
-            return '#' + to(r) + to(g) + to(b);
+        function hsvToRgb([h, s, v]) {
+            return [5, 3, 1].map(n => {
+                const k = (n + h / 60) % 6;
+                return Math.round(255 * (v - v * s * clamp(Math.min(k, 4 - k), 0, 1)));
+            });
         }
 
-        function rgbToHsv(r, g, b) {
-            r /= 255; g /= 255; b /= 255;
-            const max = Math.max(r, g, b), min = Math.min(r, g, b);
-            const d = max - min;
-            let h = 0;
-            if (d !== 0) {
-                if (max === r) h = ((g - b) / d) % 6;
-                else if (max === g) h = (b - r) / d + 2;
-                else h = (r - g) / d + 4;
-                h *= 60;
-                if (h < 0) h += 360;
-            }
-            const s = max === 0 ? 0 : d / max;
-            return { h, s, v: max };
+        function hsvToHsl([h, s, v]) {
+            const l = v * (1 - s / 2);
+            return [h, l > 0 && l < 1 ? (v - l) / Math.min(l, 1 - l) : 0, l];
         }
 
-        function hsvToRgb(h, s, v) {
-            h = ((h % 360) + 360) % 360;
-            const c = v * s;
-            const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-            const m = v - c;
-            let r = 0, g = 0, b = 0;
-            if (h < 60) { r = c; g = x; b = 0; }
-            else if (h < 120) { r = x; g = c; b = 0; }
-            else if (h < 180) { r = 0; g = c; b = x; }
-            else if (h < 240) { r = 0; g = x; b = c; }
-            else if (h < 300) { r = x; g = 0; b = c; }
-            else { r = c; g = 0; b = x; }
-            return {
-                r: Math.round((r + m) * 255),
-                g: Math.round((g + m) * 255),
-                b: Math.round((b + m) * 255),
-            };
+        function hslToHsv([h, s, l]) {
+            const v = l + s * Math.min(l, 1 - l);
+            return [h, v && 2 * (1 - l / v), v];
         }
 
-        function rgbToHsl(r, g, b) {
-            r /= 255; g /= 255; b /= 255;
-            const max = Math.max(r, g, b), min = Math.min(r, g, b);
-            const d = max - min;
-            let h = 0;
-            if (d !== 0) {
-                if (max === r) h = ((g - b) / d) % 6;
-                else if (max === g) h = (b - r) / d + 2;
-                else h = (r - g) / d + 4;
-                h *= 60;
-                if (h < 0) h += 360;
-            }
-            const l = (max + min) / 2;
-            const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-            return { h, s: s * 100, l: l * 100 };
+        // Half-transparent colors are shown as they look on white: the picker has no transparency.
+        const onWhite = ([r, g, b], alpha) => [r, g, b].map(n => Math.round(n * alpha + 255 * (1 - alpha)));
+
+        const probe = document.createElement('span');
+        probe.hidden = true;
+        document.body.append(probe);
+
+        // Understands everything the browser does: names, rgb(), hsl() and so on.
+        function parseColor(text) {
+            const rgb = hexToRgb(text);
+            if (rgb) return rgb;
+            probe.style.color = '';
+            probe.style.color = text;
+            if (!probe.style.color) return null;
+            const parts = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/.exec(getComputedStyle(probe).color);
+            return parts && onWhite(parts.slice(1, 4).map(Number), Number(parts[4] ?? 1));
         }
 
-        function hslToRgb(h, s, l) {
-            h = ((h % 360) + 360) % 360;
-            s /= 100; l /= 100;
-            const c = (1 - Math.abs(2 * l - 1)) * s;
-            const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-            const m = l - c / 2;
-            let r = 0, g = 0, b = 0;
-            if (h < 60) { r = c; g = x; b = 0; }
-            else if (h < 120) { r = x; g = c; b = 0; }
-            else if (h < 180) { r = 0; g = c; b = x; }
-            else if (h < 240) { r = 0; g = x; b = c; }
-            else if (h < 300) { r = x; g = 0; b = c; }
-            else { r = c; g = 0; b = x; }
-            return {
-                r: Math.round((r + m) * 255),
-                g: Math.round((g + m) * 255),
-                b: Math.round((b + m) * 255),
-            };
-        }
-
-        // ---- state ----
-
-        // Canonical state is HSV: the picker maps directly to it, avoiding round-trip drift.
-        const state = { h: 210, s: 1, v: 0.8 };
+        // ---- The color on screen ---------------------------------------------
+        // Kept as hue, saturation and brightness, so the picker never drifts by rounding.
+        let hsv = [210, 1, 0.8];
         let recents = [];
 
-        const el = {
-            svSquare: document.getElementById('sv-square'),
-            svThumb: document.getElementById('sv-thumb'),
-            hueSlider: document.getElementById('hue-slider'),
-            hueThumb: document.getElementById('hue-thumb'),
-            swatchFill: document.getElementById('swatch-fill'),
-            previewHex: document.getElementById('preview-hex'),
-            hex: document.getElementById('hex-input'),
-            r: document.getElementById('rgb-r'),
-            g: document.getElementById('rgb-g'),
-            b: document.getElementById('rgb-b'),
-            hslH: document.getElementById('hsl-h'),
-            hslS: document.getElementById('hsl-s'),
-            hslL: document.getElementById('hsl-l'),
-            recentsRow: document.getElementById('recents-row'),
-            status: document.getElementById('status'),
-            eyedropperBtn: document.getElementById('eyedropper-btn'),
-            eyedropperNote: document.getElementById('eyedropper-note'),
-            shareBtn: document.getElementById('share-btn'),
-            imageBtn: document.getElementById('image-btn'),
-            imageFile: document.getElementById('image-file'),
-            imagePicker: document.getElementById('image-picker'),
-            imageCanvas: document.getElementById('image-canvas'),
-            imageClose: document.getElementById('image-close'),
-            imagePickSwatch: document.getElementById('image-pick-swatch'),
-            imagePickHex: document.getElementById('image-pick-hex'),
-            loupe: document.getElementById('loupe'),
-            loupeCanvas: document.getElementById('loupe-canvas'),
-        };
+        const square = byId('sv-square');
+        const slider = byId('hue-slider');
+        const hexInput = byId('hex-input');
+        const rgbInputs = ['rgb-r', 'rgb-g', 'rgb-b'].map(byId);
+        const hslInputs = ['hsl-h', 'hsl-s', 'hsl-l'].map(byId);
 
-        let statusTimer = null;
-        function showStatus(message, type) {
-            clearTimeout(statusTimer);
-            el.status.textContent = message;
-            el.status.className = 'status ' + type;
-            // Errors get a little longer to be read, but nothing lingers forever.
-            statusTimer = setTimeout(() => {
-                el.status.textContent = '';
-                el.status.className = 'status';
-            }, type === 'error' ? 6000 : 3000);
+        const currentHex = () => rgbToHex(hsvToRgb(hsv));
+
+        // Whole numbers, worked out from the rounded color so that all three formats agree.
+        function currentHsl() {
+            const [h, s, l] = hsvToHsl(rgbToHsv(hsvToRgb(hsv)));
+            // Grey has no hue of its own. Showing the last one lets S % come back to the same color.
+            return [Math.round(s ? h : hsv[0]), Math.round(s * 100), Math.round(l * 100)];
         }
 
-        function currentRgb() {
-            return hsvToRgb(state.h, state.s, state.v);
+        function setRgb(rgb) {
+            const [h, s, v] = rgbToHsv(rgb);
+            hsv = [s ? h : hsv[0], s, v];
         }
 
-        function rgbString(rgb) {
-            return `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+        // Leaves the field being typed in alone, so the cursor doesn't jump.
+        function render(typing) {
+            const hex = currentHex();
+            const [h, s, v] = hsv;
+            const [hue, saturation, brightness] = [h, s * 100, v * 100].map(Math.round);
+
+            square.style.setProperty('--hue', `hsl(${h} 100% 50%)`);
+            square.setAttribute('aria-valuenow', saturation);
+            square.setAttribute('aria-valuetext', `Saturation ${saturation}%, brightness ${brightness}%`);
+            byId('sv-thumb').style.left = s * 100 + '%';
+            byId('sv-thumb').style.top = (1 - v) * 100 + '%';
+            slider.setAttribute('aria-valuenow', hue);
+            slider.setAttribute('aria-valuetext', hue + ' degrees');
+            byId('hue-thumb').style.left = h / 3.6 + '%';
+
+            byId('swatch-fill').style.background = hex;
+            byId('preview-hex').textContent = hex;
+            const fill = (input, value) => { if (input !== typing) input.value = value; };
+            fill(hexInput, hex);
+            hexInput.removeAttribute('aria-invalid');
+            hsvToRgb(hsv).forEach((n, i) => fill(rgbInputs[i], n));
+            currentHsl().forEach((n, i) => fill(hslInputs[i], n));
         }
 
-        function hslString(hsl) {
-            return `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
-        }
-
-        // Update every display. `active` is an input the user is editing; we leave its
-        // text untouched so we don't fight their typing or move the cursor.
-        function render(active) {
-            const rgb = currentRgb();
-            const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
-            const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
-            const hslR = { h: Math.round(hsl.h), s: Math.round(hsl.s), l: Math.round(hsl.l) };
-
-            el.svSquare.style.setProperty('--hue', `hsl(${state.h}, 100%, 50%)`);
-            el.svThumb.style.left = (state.s * 100) + '%';
-            el.svThumb.style.top = ((1 - state.v) * 100) + '%';
-            el.hueThumb.style.left = (state.h / 360 * 100) + '%';
-
-            const sPct = Math.round(state.s * 100), vPct = Math.round(state.v * 100);
-            el.svSquare.setAttribute('aria-valuenow', sPct);
-            el.svSquare.setAttribute('aria-valuetext', `Saturation ${sPct}%, brightness ${vPct}%`);
-            el.hueSlider.setAttribute('aria-valuenow', Math.round(state.h));
-            el.hueSlider.setAttribute('aria-valuetext', Math.round(state.h) + ' degrees');
-
-            el.swatchFill.style.background = hex;
-            el.previewHex.textContent = hex;
-
-            if (active !== el.hex) el.hex.value = hex;
-            if (active !== el.r) el.r.value = rgb.r;
-            if (active !== el.g) el.g.value = rgb.g;
-            if (active !== el.b) el.b.value = rgb.b;
-            if (active !== el.hslH) el.hslH.value = hslR.h;
-            if (active !== el.hslS) el.hslS.value = hslR.s;
-            if (active !== el.hslL) el.hslL.value = hslR.l;
-
-            el.hex.classList.remove('invalid');
-        }
-
-        function setFromRgb(r, g, b) {
-            const hsv = rgbToHsv(r, g, b);
-            // Preserve hue when the color is greyscale (hue is otherwise undefined and would snap to 0).
-            state.h = hsv.s === 0 ? state.h : hsv.h;
-            state.s = hsv.s;
-            state.v = hsv.v;
-        }
-
-        // ---- picker drag handling ----
-
-        function pointerFraction(event, element) {
-            const rect = element.getBoundingClientRect();
-            return {
-                x: clamp((event.clientX - rect.left) / rect.width, 0, 1),
-                y: clamp((event.clientY - rect.top) / rect.height, 0, 1),
-            };
-        }
-
-        function makeDraggable(element, onMove) {
-            let dragging = false;
-            const move = (event) => onMove(pointerFraction(event, element));
-            element.addEventListener('pointerdown', (event) => {
-                // Only the primary button drags; a right-click would otherwise start a
-                // drag that never ends because the context menu swallows the pointerup.
-                if (event.button !== 0) return;
-                dragging = true;
-                // Capture keeps the drag tracking even if the pointer leaves the element;
-                // it's an enhancement, so failure shouldn't break dragging.
-                try { element.setPointerCapture(event.pointerId); } catch (e) {}
-                move(event);
-            });
-            element.addEventListener('pointermove', (event) => {
-                if (dragging) move(event);
-            });
-            const end = (event) => {
-                if (!dragging) return;
-                dragging = false;
-                try { element.releasePointerCapture(event.pointerId); } catch (e) {}
-                commitNow();
-            };
-            element.addEventListener('pointerup', end);
-            element.addEventListener('pointercancel', end);
-        }
-
-        makeDraggable(el.svSquare, ({ x, y }) => {
-            state.s = x;
-            state.v = 1 - y;
-            render();
-        });
-
-        makeDraggable(el.hueSlider, ({ x }) => {
-            state.h = x * 360;
-            render();
-        });
-
-        // ---- keyboard control of the picker ----
-
-        el.svSquare.addEventListener('keydown', (event) => {
-            const step = event.shiftKey ? 0.1 : 0.01;
-            if (event.key === 'ArrowLeft') state.s = clamp(state.s - step, 0, 1);
-            else if (event.key === 'ArrowRight') state.s = clamp(state.s + step, 0, 1);
-            else if (event.key === 'ArrowUp') state.v = clamp(state.v + step, 0, 1);
-            else if (event.key === 'ArrowDown') state.v = clamp(state.v - step, 0, 1);
-            else return;
-            event.preventDefault();
-            render();
-            scheduleCommit();
-        });
-
-        el.hueSlider.addEventListener('keydown', (event) => {
-            const step = event.shiftKey ? 10 : 1;
-            if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') state.h = clamp(state.h - step, 0, 360);
-            else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') state.h = clamp(state.h + step, 0, 360);
-            else return;
-            event.preventDefault();
-            render();
-            scheduleCommit();
-        });
-
-        // ---- text field editing ----
-
-        // Parse anything the browser recognises as a CSS color: #hex first (fast path),
-        // then rgb()/hsl()/named colors etc. via a detached probe element.
-        const colorProbe = document.createElement('span');
-        document.body.appendChild(colorProbe);
-        colorProbe.hidden = true;
-        function parseColorString(value) {
-            const direct = hexToRgb(value);
-            if (direct) return direct;
-            colorProbe.style.color = '';
-            colorProbe.style.color = value;
-            if (colorProbe.style.color === '') return null;
-            const m = getComputedStyle(colorProbe).color.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/);
-            if (!m) return null;
-            let r = +m[1], g = +m[2], b = +m[3];
-            const a = m[4] === undefined ? 1 : +m[4];
-            if (a < 1) {
-                // The picker has no alpha channel, so composite over white.
-                r = Math.round(r * a + 255 * (1 - a));
-                g = Math.round(g * a + 255 * (1 - a));
-                b = Math.round(b * a + 255 * (1 - a));
-            }
-            return { r, g, b };
-        }
-
-        function bindHex() {
-            el.hex.addEventListener('input', () => {
-                const rgb = parseColorString(el.hex.value);
-                if (!rgb) {
-                    el.hex.classList.add('invalid');
-                    return;
-                }
-                setFromRgb(rgb.r, rgb.g, rgb.b);
-                render(el.hex);
-            });
-            el.hex.addEventListener('change', commitField);
-        }
-
-        function readChannel(input, max) {
-            const n = parseInt(input.value, 10);
-            if (Number.isNaN(n)) return null;
-            return clamp(n, 0, max);
-        }
-
-        function bindRgb() {
-            [el.r, el.g, el.b].forEach((input) => {
-                input.addEventListener('input', () => {
-                    const r = readChannel(el.r, 255);
-                    const g = readChannel(el.g, 255);
-                    const b = readChannel(el.b, 255);
-                    if (r === null || g === null || b === null) return;
-                    setFromRgb(r, g, b);
-                    render(input);
-                });
-                input.addEventListener('change', commitField);
-            });
-        }
-
-        function bindHsl() {
-            [el.hslH, el.hslS, el.hslL].forEach((input) => {
-                input.addEventListener('input', () => {
-                    const h = readChannel(el.hslH, 360);
-                    const s = readChannel(el.hslS, 100);
-                    const l = readChannel(el.hslL, 100);
-                    if (h === null || s === null || l === null) return;
-                    const rgb = hslToRgb(h, s, l);
-                    const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
-                    // Keep the typed hue/saturation intent even where HSV is ambiguous (black, greys).
-                    state.h = h;
-                    state.s = hsv.s;
-                    state.v = hsv.v;
-                    render(input);
-                });
-                input.addEventListener('change', commitField);
-            });
-        }
-
-        // On blur/enter, normalise the field to canonical values and record the color.
-        function commitField() {
-            render();
-            scheduleCommit();
-        }
-
-        // Record the color (recents, localStorage, URL) once the user settles on it.
-        // Debounced so stepping a number input's spinner arrows doesn't flood the
-        // recents row with every intermediate value.
-        let commitTimer = null;
-        function scheduleCommit() {
-            clearTimeout(commitTimer);
-            commitTimer = setTimeout(commitNow, 800);
-        }
-        function commitNow() {
-            clearTimeout(commitTimer);
-            commitTimer = null;
-            addRecent();
-            persist();
-            syncURL();
-        }
-
-        // Keep the address bar shareable: ?color= always reflects the current color.
-        function syncURL() {
-            const rgb = currentRgb();
-            const hex = rgbToHex(rgb.r, rgb.g, rgb.b).slice(1);
-            // replaceState can throw on file:// - the picker still works without URL sync.
-            try { window.history.replaceState({}, '', '?color=' + hex); } catch (e) {}
-        }
-
-        // ---- eyedropper ----
-
-        function setupEyedropper() {
-            if (!('EyeDropper' in window)) {
-                el.eyedropperBtn.hidden = true;
-                el.eyedropperNote.hidden = false;
-                return;
-            }
-            el.eyedropperBtn.addEventListener('click', async () => {
-                try {
-                    const result = await new EyeDropper().open();
-                    const rgb = hexToRgb(result.sRGBHex);
-                    if (rgb) {
-                        setFromRgb(rgb.r, rgb.g, rgb.b);
-                        render();
-                        commitNow();
-                        showStatus('Sampled ' + rgbToHex(rgb.r, rgb.g, rgb.b), 'success');
-                    }
-                } catch (e) {
-                    // User dismissed the eyedropper - nothing to do.
-                }
-            });
-        }
-
-        // ---- image eyedropper ----
-        // Works everywhere (unlike the screen EyeDropper API): load an image via the
-        // file picker, drag-and-drop, or clipboard paste, then click a pixel to pick it.
-
-        const imageCtx = el.imageCanvas.getContext('2d', { willReadFrequently: true });
-        const loupeCtx = el.loupeCanvas.getContext('2d');
-        const LOUPE_PIXELS = 11;   // source pixels shown across the loupe
-        const LOUPE_SIZE = 110;    // loupe canvas size; 11px at 10x zoom
-
-        function loadImageFile(file) {
-            if (!file || !file.type.startsWith('image/')) {
-                showStatus('That file is not an image', 'error');
-                return;
-            }
-            const url = URL.createObjectURL(file);
-            const img = new Image();
-            img.onload = () => {
-                URL.revokeObjectURL(url);
-                // Cap the sampling resolution so enormous photos can't blow canvas limits.
-                const MAX_DIM = 4096;
-                const scale = Math.min(1, MAX_DIM / Math.max(img.naturalWidth, img.naturalHeight));
-                el.imageCanvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-                el.imageCanvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-                imageCtx.drawImage(img, 0, 0, el.imageCanvas.width, el.imageCanvas.height);
-                el.imagePicker.hidden = false;
-                el.loupe.hidden = true;
-                el.imagePickHex.textContent = '';
-                el.imagePickSwatch.style.background = 'transparent';
-                el.imagePicker.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            };
-            img.onerror = () => {
-                URL.revokeObjectURL(url);
-                showStatus('Could not load that image', 'error');
-            };
-            img.src = url;
-        }
-
-        function closeImagePicker() {
-            el.imagePicker.hidden = true;
-            el.loupe.hidden = true;
-        }
-
-        // Map a pointer event to a pixel on the (possibly CSS-scaled) canvas.
-        function imagePixelAt(event) {
-            const rect = el.imageCanvas.getBoundingClientRect();
-            return {
-                x: clamp(Math.floor((event.clientX - rect.left) * el.imageCanvas.width / rect.width), 0, el.imageCanvas.width - 1),
-                y: clamp(Math.floor((event.clientY - rect.top) * el.imageCanvas.height / rect.height), 0, el.imageCanvas.height - 1),
-            };
-        }
-
-        function imageColorAt(x, y) {
-            const d = imageCtx.getImageData(x, y, 1, 1).data;
-            const a = d[3] / 255;
-            // The picker has no alpha channel, so composite transparency over white.
-            return {
-                r: Math.round(d[0] * a + 255 * (1 - a)),
-                g: Math.round(d[1] * a + 255 * (1 - a)),
-                b: Math.round(d[2] * a + 255 * (1 - a)),
-            };
-        }
-
-        function updateLoupe(event) {
-            const { x, y } = imagePixelAt(event);
-            const rgb = imageColorAt(x, y);
-            const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
-
-            el.imagePickHex.textContent = hex;
-            el.imagePickSwatch.style.background = hex;
-
-            loupeCtx.imageSmoothingEnabled = false;
-            loupeCtx.fillStyle = '#fff';
-            loupeCtx.fillRect(0, 0, LOUPE_SIZE, LOUPE_SIZE);
-            const half = Math.floor(LOUPE_PIXELS / 2);
-            loupeCtx.drawImage(el.imageCanvas,
-                x - half, y - half, LOUPE_PIXELS, LOUPE_PIXELS,
-                0, 0, LOUPE_SIZE, LOUPE_SIZE);
-            // Outline the centre pixel.
-            const cell = LOUPE_SIZE / LOUPE_PIXELS;
-            loupeCtx.strokeStyle = 'rgba(0, 0, 0, 0.6)';
-            loupeCtx.strokeRect(half * cell - 1, half * cell - 1, cell + 2, cell + 2);
-            loupeCtx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-            loupeCtx.strokeRect(half * cell, half * cell, cell, cell);
-
-            // Place the loupe near the pointer, flipped away from edges; on touch,
-            // keep it above the finger where it stays visible.
-            const rect = el.imageCanvas.getBoundingClientRect();
-            const px = event.clientX - rect.left;
-            const py = event.clientY - rect.top;
-            const isTouch = event.pointerType === 'touch' || event.pointerType === 'pen';
-            let left = px + (isTouch ? -LOUPE_SIZE / 2 : 18);
-            let top = py + (isTouch ? -LOUPE_SIZE - 24 : 18);
-            if (left + LOUPE_SIZE > rect.width) left = px - LOUPE_SIZE - 18;
-            if (top + LOUPE_SIZE > rect.height) top = py - LOUPE_SIZE - 18;
-            el.loupe.style.left = Math.max(0, left) + 'px';
-            el.loupe.style.top = Math.max(0, top) + 'px';
-            el.loupe.hidden = false;
-        }
-
-        function setupImagePicker() {
-            el.imageBtn.addEventListener('click', () => el.imageFile.click());
-            el.imageFile.addEventListener('change', () => {
-                loadImageFile(el.imageFile.files[0]);
-                el.imageFile.value = '';
-            });
-            el.imageClose.addEventListener('click', closeImagePicker);
-            document.addEventListener('keydown', (event) => {
-                if (event.key === 'Escape' && !el.imagePicker.hidden) closeImagePicker();
-            });
-
-            el.imageCanvas.addEventListener('pointermove', updateLoupe);
-            el.imageCanvas.addEventListener('pointerleave', () => { el.loupe.hidden = true; });
-            el.imageCanvas.addEventListener('pointerdown', (event) => {
-                if (event.button !== 0) return;
-                updateLoupe(event);
-                const { x, y } = imagePixelAt(event);
-                const rgb = imageColorAt(x, y);
-                setFromRgb(rgb.r, rgb.g, rgb.b);
-                render();
-                commitNow();
-                showStatus('Picked ' + rgbToHex(rgb.r, rgb.g, rgb.b), 'success');
-            });
-
-            // Drop an image anywhere on the page.
-            window.addEventListener('dragover', (event) => event.preventDefault());
-            window.addEventListener('drop', (event) => {
-                event.preventDefault();
-                const file = event.dataTransfer && event.dataTransfer.files[0];
-                if (file) loadImageFile(file);
-            });
-
-            // Paste an image from the clipboard (text pastes are untouched:
-            // they carry no image items).
-            document.addEventListener('paste', (event) => {
-                const items = event.clipboardData ? [...event.clipboardData.items] : [];
-                const item = items.find((i) => i.type.startsWith('image/'));
-                if (item) {
-                    event.preventDefault();
-                    loadImageFile(item.getAsFile());
-                }
-            });
-        }
-
-        // ---- copy buttons ----
-
-        function copyText(text) {
-            navigator.clipboard.writeText(text).then(() => {
-                showStatus('Copied ' + text, 'success');
-            }).catch(() => {
-                showStatus('Copy failed - select and copy manually', 'error');
-            });
-        }
-
-        document.querySelectorAll('[data-copy]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const rgb = currentRgb();
-                const kind = btn.dataset.copy;
-                if (kind === 'hex') copyText(rgbToHex(rgb.r, rgb.g, rgb.b));
-                else if (kind === 'rgb') copyText(rgbString(rgb));
-                else if (kind === 'hsl') {
-                    const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
-                    copyText(hslString({ h: Math.round(hsl.h), s: Math.round(hsl.s), l: Math.round(hsl.l) }));
-                }
-            });
-        });
-
-        // ---- recent colors ----
-
-        function addRecent() {
-            const rgb = currentRgb();
-            const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
-            recents = recents.filter((c) => c !== hex);
-            recents.unshift(hex);
-            if (recents.length > MAX_RECENTS) recents.length = MAX_RECENTS;
-            renderRecents();
-        }
-
+        // ---- Recent colors ---------------------------------------------------
         function renderRecents() {
-            el.recentsRow.innerHTML = '';
-            if (recents.length === 0) {
-                const empty = document.createElement('span');
-                empty.className = 'recents-empty';
-                empty.textContent = 'Colors you pick will appear here.';
-                el.recentsRow.appendChild(empty);
+            const row = byId('recents-row');
+            if (!recents.length) {
+                const note = document.createElement('p');
+                note.textContent = 'Colors you pick appear here.';
+                row.replaceChildren(note);
                 return;
             }
-            recents.forEach((hex) => {
-                const btn = document.createElement('button');
-                btn.className = 'recent-swatch';
-                btn.style.background = hex;
-                btn.title = hex;
-                btn.setAttribute('aria-label', 'Select ' + hex);
-                btn.addEventListener('click', () => {
-                    const rgb = hexToRgb(hex);
-                    setFromRgb(rgb.r, rgb.g, rgb.b);
-                    render();
-                    // Promote the clicked color to the front of the recents row.
-                    commitNow();
-                });
-                el.recentsRow.appendChild(btn);
-            });
+            row.replaceChildren(...recents.map(hex => {
+                const button = document.createElement('button');
+                button.style.background = hex;
+                button.title = hex;
+                button.setAttribute('aria-label', 'Select ' + hex);
+                button.addEventListener('click', () => pick(hexToRgb(hex)));
+                return button;
+            }));
         }
 
-        // ---- sharing & persistence ----
+        // A color joins the recent ones once it has settled, so stepping through numbers adds only the last.
+        let settleTimer = null;
 
-        function shareURL() {
-            syncURL();
-            const url = window.location.href;
-            navigator.clipboard.writeText(url).then(() => {
-                showStatus('URL copied to clipboard', 'success');
-            }).catch(() => {
-                showStatus('URL updated - copy from address bar', 'info');
-            });
+        function settle() {
+            clearTimeout(settleTimer);
+            const hex = currentHex();
+            recents = [hex, ...recents.filter(recent => recent !== hex)].slice(0, MAX_RECENTS);
+            renderRecents();
+            tool.changed();
         }
 
-        function persist() {
-            const rgb = currentRgb();
+        function settleSoon() {
+            clearTimeout(settleTimer);
+            settleTimer = setTimeout(settle, SETTLE_DELAY);
+        }
+
+        function changed(typing) {
+            render(typing);
+            tool.changed();
+        }
+
+        function pick(rgb) {
+            setRgb(rgb);
+            render();
+            settle();
+        }
+
+        // ---- State: sharing, saving and Reset --------------------------------
+        function cleanState({ hex, recents }) {
+            const good = Array.isArray(recents) ? recents.map(hexToRgb).filter(Boolean).map(rgbToHex) : [];
+            return { hex: rgbToHex(hexToRgb(hex) || hexToRgb(DEFAULT)), recents: good.slice(0, MAX_RECENTS) };
+        }
+
+        // Before tools.js, work was saved as the bare state.
+        function parseSaved(text) {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    hex: rgbToHex(rgb.r, rgb.g, rgb.b),
-                    recents: recents,
-                }));
+                const saved = JSON.parse(text);
+                return cleanState(saved.v === 2 ? saved.state : saved);
             } catch (e) {
-                console.warn('Failed to save to localStorage:', e);
-            }
-        }
-
-        function loadStored() {
-            try {
-                const stored = localStorage.getItem(STORAGE_KEY);
-                if (!stored) return null;
-                return JSON.parse(stored);
-            } catch (e) {
-                console.warn('Failed to load from localStorage:', e);
                 return null;
             }
         }
 
-        // ---- init ----
-
-        function init() {
-            bindHex();
-            bindRgb();
-            bindHsl();
-            setupEyedropper();
-            setupImagePicker();
-            el.shareBtn.addEventListener('click', shareURL);
-
-            const params = new URLSearchParams(window.location.search);
-            const urlColor = params.get('color');
-            const stored = loadStored();
-
-            if (stored && Array.isArray(stored.recents)) {
-                recents = stored.recents.filter((c) => hexToRgb(c) !== null).slice(0, MAX_RECENTS);
+        // A link brings one color. The visitor's own recent colors stay.
+        function savedRecents() {
+            try {
+                return parseSaved(localStorage.getItem(SLUG + '-state'))?.recents || [];
+            } catch (e) {
+                return []; // storage is blocked
             }
-
-            let startHex = null;
-            if (urlColor && hexToRgb(urlColor)) {
-                startHex = urlColor;
-                showStatus('Loaded from URL', 'info');
-            } else if (stored && stored.hex && hexToRgb(stored.hex)) {
-                startHex = stored.hex;
-            }
-
-            if (startHex) {
-                const rgb = hexToRgb(startHex);
-                setFromRgb(rgb.r, rgb.g, rgb.b);
-            }
-
-            renderRecents();
-            render();
         }
 
-        init();
+        const tool = createTool({
+            slug: SLUG,
+            sample: { hex: DEFAULT, recents: [] },
+            empty: { hex: DEFAULT, recents: [] },
+            getState: () => ({ hex: currentHex(), recents }),
+            setState: state => {
+                clearTimeout(settleTimer);
+                hsv = [210, 1, 0.8]; // a grey keeps the default hue
+                setRgb(hexToRgb(state.hex));
+                recents = state.recents;
+                render();
+                renderRecents();
+            },
+            toParams: state => ({ color: state.hex.slice(1) }),
+            fromParams: params => {
+                const rgb = hexToRgb(params.get('color'));
+                return rgb && { hex: rgbToHex(rgb), recents: savedRecents() };
+            },
+            validate: cleanState,
+            fromLegacy: parseSaved
+        });
+
+        // ---- Square and slider -----------------------------------------------
+        // Calls onMove with the pointer's place in the element, as fractions of its width and height.
+        function onDrag(element, onMove) {
+            let dragging = false;
+            const move = e => {
+                if (!dragging) return;
+                const box = element.getBoundingClientRect();
+                onMove(clamp((e.clientX - box.left) / box.width, 0, 1), clamp((e.clientY - box.top) / box.height, 0, 1));
+                changed();
+            };
+            const end = () => {
+                if (dragging) settle();
+                dragging = false;
+            };
+            element.addEventListener('pointerdown', e => {
+                // The menu a right-click opens swallows the release, so that drag would never end.
+                if (e.button !== 0) return;
+                dragging = true;
+                element.setPointerCapture(e.pointerId);
+                move(e);
+            });
+            element.addEventListener('pointermove', move);
+            element.addEventListener('pointerup', end);
+            element.addEventListener('pointercancel', end);
+        }
+
+        onDrag(square, (x, y) => { hsv = [hsv[0], x, 1 - y]; });
+        onDrag(slider, x => { hsv[0] = x * 360; });
+
+        // steps maps each arrow key to [which of hue, saturation, brightness; how far].
+        function onArrows(element, steps) {
+            element.addEventListener('keydown', e => {
+                if (!Object.hasOwn(steps, e.key)) return;
+                e.preventDefault();
+                const [index, step] = steps[e.key];
+                hsv[index] = clamp(hsv[index] + step * (e.shiftKey ? 10 : 1), 0, index ? 1 : 360);
+                changed();
+                settleSoon();
+            });
+        }
+
+        onArrows(square, { ArrowLeft: [1, -0.01], ArrowRight: [1, 0.01], ArrowDown: [2, -0.01], ArrowUp: [2, 0.01] });
+        onArrows(slider, { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowDown: [0, -1], ArrowUp: [0, 1] });
+
+        // ---- Fields ----------------------------------------------------------
+        hexInput.addEventListener('input', () => {
+            const rgb = parseColor(hexInput.value);
+            if (!rgb) {
+                hexInput.setAttribute('aria-invalid', 'true');
+                return;
+            }
+            setRgb(rgb);
+            changed(hexInput);
+        });
+
+        // Runs apply with the three numbers once all of them are filled in.
+        function onNumbers(inputs, apply) {
+            for (const input of inputs) {
+                input.addEventListener('input', () => {
+                    const numbers = inputs.map(({ value, max }) => clamp(parseInt(value, 10), 0, Number(max)));
+                    if (numbers.some(Number.isNaN)) return;
+                    apply(numbers);
+                    changed(input);
+                });
+            }
+        }
+
+        onNumbers(rgbInputs, setRgb);
+        onNumbers(hslInputs, ([h, s, l]) => { hsv = hslToHsv([h, s / 100, l / 100]); });
+
+        // On Enter or leaving the field, tidy up what was typed.
+        for (const input of [hexInput, ...rgbInputs, ...hslInputs]) {
+            input.addEventListener('change', () => {
+                render();
+                settleSoon();
+            });
+        }
+        // An unusable value that matches what was there before never fires change.
+        hexInput.addEventListener('blur', () => render());
+
+        const copies = {
+            hex: currentHex,
+            rgb: () => `rgb(${hsvToRgb(hsv).join(', ')})`,
+            hsl: () => { const [h, s, l] = currentHsl(); return `hsl(${h}, ${s}%, ${l}%)`; }
+        };
+        for (const button of document.querySelectorAll('[data-copy]')) {
+            button.addEventListener('click', () => copyText(copies[button.dataset.copy]()));
+        }
+
+        // ---- Screen eyedropper -----------------------------------------------
+        const eyedropper = byId('eyedropper');
+        if (!('EyeDropper' in window)) {
+            eyedropper.hidden = true;
+            byId('open-image').classList.add('primary');
+            byId('eyedropper-note').hidden = false;
+        }
+        eyedropper.addEventListener('click', async () => {
+            const result = await new EyeDropper().open().catch(() => null); // null when cancelled
+            const rgb = result && parseColor(result.sRGBHex);
+            if (!rgb) return;
+            pick(rgb);
+            showStatus('Picked ' + currentHex(), 'success');
+        });
+
+        // ---- Image eyedropper ------------------------------------------------
+        const imagePicker = byId('image-picker');
+        const imageCanvas = byId('image-canvas');
+        const imagePen = imageCanvas.getContext('2d', { willReadFrequently: true });
+        const loupe = byId('loupe');
+        const loupePen = byId('loupe-canvas').getContext('2d');
+        const loupeSize = byId('loupe-canvas').width;
+
+        function openImage(file) {
+            if (!file?.type.startsWith('image/')) {
+                showStatus('That file is not an image', 'error');
+                return;
+            }
+            const image = new Image();
+            image.onload = () => {
+                URL.revokeObjectURL(image.src);
+                const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+                imageCanvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+                imageCanvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+                imagePen.drawImage(image, 0, 0, imageCanvas.width, imageCanvas.height);
+                showStatus('');
+                loupe.hidden = true;
+                byId('image-pick-swatch').hidden = true;
+                byId('image-pick-hex').textContent = '';
+                imagePicker.hidden = false;
+                imagePicker.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            };
+            image.onerror = () => {
+                URL.revokeObjectURL(image.src);
+                showStatus('Could not load that image', 'error');
+            };
+            image.src = URL.createObjectURL(file);
+        }
+
+        function closeImage() {
+            imagePicker.hidden = true;
+            loupe.hidden = true;
+        }
+
+        // The pointer's place on the page, relative to the image, and the image pixel under it.
+        function pixelAt(e) {
+            const box = imageCanvas.getBoundingClientRect();
+            const [left, top] = [e.clientX - box.left, e.clientY - box.top];
+            const x = clamp(Math.floor(left / box.width * imageCanvas.width), 0, imageCanvas.width - 1);
+            const y = clamp(Math.floor(top / box.height * imageCanvas.height), 0, imageCanvas.height - 1);
+            const [r, g, b, a] = imagePen.getImageData(x, y, 1, 1).data;
+            return { box, left, top, x, y, rgb: onWhite([r, g, b], a / 255) };
+        }
+
+        function showLoupe(e) {
+            const { box, left, top, x, y, rgb } = pixelAt(e);
+            byId('image-pick-swatch').hidden = false;
+            byId('image-pick-swatch').style.background = rgbToHex(rgb);
+            byId('image-pick-hex').textContent = rgbToHex(rgb);
+
+            const half = Math.floor(LOUPE_PIXELS / 2);
+            const cell = loupeSize / LOUPE_PIXELS;
+            loupePen.imageSmoothingEnabled = false;
+            loupePen.fillStyle = 'white';
+            loupePen.fillRect(0, 0, loupeSize, loupeSize);
+            loupePen.drawImage(imageCanvas, x - half, y - half, LOUPE_PIXELS, LOUPE_PIXELS, 0, 0, loupeSize, loupeSize);
+            // A dark and a light outline, so the middle pixel stands out on any color.
+            loupePen.strokeStyle = 'black';
+            loupePen.strokeRect(half * cell - 1, half * cell - 1, cell + 2, cell + 2);
+            loupePen.strokeStyle = 'white';
+            loupePen.strokeRect(half * cell, half * cell, cell, cell);
+
+            // Beside a mouse pointer, above a finger, and on the other side near an edge.
+            const gap = 18;
+            const finger = e.pointerType !== 'mouse';
+            let loupeLeft = finger ? left - loupeSize / 2 : left + gap;
+            let loupeTop = finger ? top - loupeSize - gap : top + gap;
+            if (loupeLeft + loupeSize > box.width) loupeLeft = left - loupeSize - gap;
+            if (loupeTop + loupeSize > box.height) loupeTop = top - loupeSize - gap;
+            loupe.style.left = Math.max(0, loupeLeft) + 'px';
+            loupe.style.top = Math.max(0, loupeTop) + 'px';
+            loupe.hidden = false;
+        }
+
+        imageCanvas.addEventListener('pointermove', showLoupe);
+        imageCanvas.addEventListener('pointerleave', () => { loupe.hidden = true; });
+        imageCanvas.addEventListener('pointerdown', e => {
+            if (e.button !== 0) return;
+            showLoupe(e);
+            pick(pixelAt(e).rgb);
+            showStatus('Picked ' + currentHex(), 'success');
+        });
+
+        const fileInput = byId('image-file');
+        byId('open-image').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', () => {
+            openImage(fileInput.files[0]);
+            fileInput.value = ''; // so the same file can be chosen again
+        });
+        byId('image-close').addEventListener('click', closeImage);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeImage(); });
+
+        addEventListener('dragover', e => e.preventDefault());
+        addEventListener('drop', e => {
+            e.preventDefault();
+            if (e.dataTransfer?.files.length) openImage(e.dataTransfer.files[0]);
+        });
+        document.addEventListener('paste', e => {
+            const item = [...e.clipboardData?.items || []].find(({ type }) => type.startsWith('image/'));
+            if (!item) return;
+            e.preventDefault();
+            openImage(item.getAsFile());
+        });
     </script>
 </body>
 </html>
