@@ -55,3 +55,5 @@ Compare working hours across timezones to find a meeting slot that works for eve
 2026-08-09 - DST-correct column model, crash fixes, accessibility and mobile improvements
 
 2026-08-29 - Adopt shared tools.css and standard toolbar/status conventions
+
+2026-12-25 - Works in all three site themes, in light and dark

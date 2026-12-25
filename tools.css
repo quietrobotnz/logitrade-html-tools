@@ -1,36 +1,129 @@
-/* ABOUTME: Shared stylesheet for every page on tools.julianwyngaard.dev — design tokens,
+/* ABOUTME: Shared stylesheet for every page on tools.julianwyngaard.dev — themes, design tokens,
    ABOUTME: base typography, and the common components (buttons, fields, cards, status, tables). */
 
-/* ---- Tokens ---- */
-/* Light mode only for now. Every colour, radius and font in the repo comes from
-   here; tools must not redefine these, only consume them. */
+/* Only Spec sheet uses this font, so browsers download it only for that theme. */
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url('fonts/jetbrains-mono.woff2') format('woff2');
+    font-weight: 100 800;
+    font-display: swap;
+}
+
+/* ---- Mode ---- */
+/* Every colour is light-dark(light, dark). Mode follows the device unless tools.js
+   sets data-mode from the visitor's saved choice. */
+:root { color-scheme: light dark; }
+:root[data-mode="light"] { color-scheme: light; }
+:root[data-mode="dark"] { color-scheme: dark; }
+
+/* ---- Tokens shared by every theme ---- */
 :root {
-    --primary: #0066cc;
-    --primary-dark: #0055aa;
-
-    --ink: #1f2733;
-    --muted: #6b7686;
-
-    --line: #e6e9ee;          /* hairlines: rules, card and table borders */
-    --border: #ccd2da;        /* control borders: inputs, selects, buttons */
-
-    --surface: #fff;
-    --surface-alt: #f7f8fa;   /* card headers, code blocks, list cards */
-    --surface-hover: #eef1f5; /* hover state for buttons and rows */
-
-    --ok-bg: #e5f6ea;   --ok-ink: #1f7a3d;
-    --warn-bg: #fbeacf; --warn-ink: #9a6416;
-    --err-bg: #fdecec;  --err-ink: #c0392b;
-    --info-bg: #eaf3ff; --info-ink: #0a4a8f;
-
-    --radius: 6px;
+    --warn-bg: light-dark(#fbeacf, #40300f);
+    --warn-ink: light-dark(#875410, #f3cd86);
+    --err-bg: light-dark(#fdecec, #461f1e);
+    --err-ink: light-dark(#b03226, #ffb9b1);
     --radius-pill: 999px;
+    --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    --focus-ring: 0 0 0 3px color-mix(in srgb, var(--link) 30%, transparent);
+}
 
-    --font: system-ui, -apple-system, sans-serif;
-    --mono: 'SF Mono', SFMono-Regular, Monaco, Consolas, 'Liberation Mono', monospace;
+/* ---- Themes ---- */
+/* A theme is this list of values and nothing else. Every theme sets every token.
+   Tools never name a theme: they use the tokens and work in all of them. */
 
-    --focus-ring: 0 0 0 3px rgba(0, 102, 204, 0.28);
-    --max-width: 900px;
+/* Spec sheet: black and white, code-style headings, square corners, yellow marker.
+   The default, so it also applies before tools.js runs. */
+:root {
+    --primary: light-dark(#111, #f2f2ef);
+    --primary-dark: light-dark(#3a3a38, #cfcfca);
+    --on-primary: light-dark(#fff, #111);
+    --link: light-dark(#111, #f2f2ef);
+    --ink: light-dark(#111, #f2f2ef);
+    --muted: light-dark(#5a5a58, #a6a6a1);
+    --line: light-dark(#bdbdb8, #4a4a47);
+    --border: light-dark(#111, #8a8a86);
+    --surface: light-dark(#fff, #171717);
+    --surface-alt: light-dark(#fff, #171717);
+    --surface-hover: light-dark(#f0f0ee, #2a2a2a);
+    --bar: light-dark(#fff, #171717);
+    --selected-bg: #ffe14d;
+    --selected-ink: #111;
+    --ok-bg: #ffe14d;
+    --ok-ink: #111;
+    --info-bg: light-dark(#f0f0ee, #2a2a2a);
+    --info-ink: light-dark(#111, #f2f2ef);
+    --radius: 0rem;
+    --heading: 'JetBrains Mono', var(--mono);
+    --ui: 'JetBrains Mono', var(--mono);
+    --link-line: underline;
+    --h1-size: 2rem;
+    --page-top: 1.6rem;
+    --max-width: 1180px;
+    --panel-line: var(--border);
+    --panel-gap: -1px;
+}
+
+/* Clean sheet: white pages, blue accent, rounded separate panels. */
+:root[data-theme="clean"] {
+    --primary: light-dark(#0062c4, #1a6bcb);
+    --primary-dark: light-dark(#004f9e, #15589f);
+    --on-primary: #fff;
+    --link: light-dark(#0062c4, #78b1f7);
+    --ink: light-dark(#1b2330, #e7ebf0);
+    --muted: light-dark(#5b6676, #9aa5b4);
+    --line: light-dark(#e4e8ed, #2a313c);
+    --border: light-dark(#c9d0d9, #3c4654);
+    --surface: light-dark(#fff, #12161c);
+    --surface-alt: light-dark(#f6f7f9, #1d232c);
+    --surface-hover: light-dark(#eef1f5, #262d38);
+    --bar: light-dark(#fff, #12161c);
+    --selected-bg: light-dark(#e8f1fc, #1a3150);
+    --selected-ink: light-dark(#00498f, #b9d7fb);
+    --ok-bg: light-dark(#e5f5ea, #17311f);
+    --ok-ink: light-dark(#1b6b35, #8fdca8);
+    --info-bg: light-dark(#e8f1fc, #1a3150);
+    --info-ink: light-dark(#00498f, #b9d7fb);
+    --radius: 0.5rem;
+    --heading: var(--font);
+    --ui: var(--font);
+    --link-line: none;
+    --h1-size: 2rem;
+    --page-top: 2rem;
+    --max-width: 1080px;
+    --panel-line: var(--line);
+    --panel-gap: 1rem;
+}
+
+/* Workbench: compact, full width, teal accent, joined panels. */
+:root[data-theme="workbench"] {
+    --primary: light-dark(#0b6b63, #0f7d73);
+    --primary-dark: light-dark(#08524c, #0b635b);
+    --on-primary: #fff;
+    --link: light-dark(#0b6b63, #6fd0c5);
+    --ink: light-dark(#1c1d1c, #e6e8e6);
+    --muted: light-dark(#5f625f, #9da39f);
+    --line: light-dark(#dededa, #373c3c);
+    --border: light-dark(#c4c5c0, #4a5050);
+    --surface: light-dark(#fff, #1b1d1d);
+    --surface-alt: light-dark(#f3f3f1, #141616);
+    --surface-hover: light-dark(#e9e9e6, #2d3131);
+    --bar: light-dark(#f3f3f1, #141616);
+    --selected-bg: light-dark(#d8ece9, #17403c);
+    --selected-ink: light-dark(#07453f, #b8ebe4);
+    --ok-bg: light-dark(#d8ece9, #17403c);
+    --ok-ink: light-dark(#07453f, #b8ebe4);
+    --info-bg: light-dark(#e9e9e6, #2d3131);
+    --info-ink: light-dark(#1c1d1c, #e6e8e6);
+    --radius: 0.3rem;
+    --heading: var(--font);
+    --ui: var(--font);
+    --link-line: none;
+    --h1-size: 1.4rem;
+    --page-top: 1rem;
+    --max-width: 1600px;
+    --panel-line: var(--line);
+    --panel-gap: -1px;
 }
 
 /* ---- Base ---- */
@@ -38,17 +131,20 @@
 
 body {
     font-family: var(--font);
-    max-width: var(--max-width);
-    margin: 0 auto;
-    padding: 1rem;
+    margin: 0;
+    /* Content is centred with padding, so the header bar can start at the top edge. */
+    padding: 0 max(1.5rem, calc((100% - var(--max-width)) / 2)) 1.5rem;
+    /* "://" and "!=" must read as typed. */
+    font-variant-ligatures: none;
     line-height: 1.6;
     color: var(--ink);
     background: var(--surface);
 }
 
 h1 {
-    margin: 0 0 0.25rem;
-    font-size: 1.9rem;
+    margin: var(--page-top) 0 0.25rem;
+    font-family: var(--heading);
+    font-size: var(--h1-size);
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -56,6 +152,7 @@ h1 {
 
 h2 {
     margin: 2rem 0 0.5rem;
+    font-family: var(--heading);
     font-size: 1.15rem;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -69,7 +166,13 @@ h3 {
 
 p { margin: 0 0 1rem; }
 
-a { color: var(--primary); }
+a {
+    color: var(--link);
+    text-decoration-line: var(--link-line);
+    text-underline-offset: 3px;
+}
+
+a:hover { text-decoration-line: underline; }
 
 hr {
     border: none;
@@ -78,15 +181,79 @@ hr {
 }
 
 /* ---- Page header ---- */
-.back-link {
-    display: inline-block;
-    margin-bottom: 1rem;
-    font-size: 0.9rem;
-    color: var(--primary);
+/* <site-header></site-header> is filled in by tools.js. */
+site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    min-height: 3.6rem;
+    padding: 0.5rem 0;
+    font-family: var(--ui);
+    /* Paints the bar and its rule across the whole window without widening the page. */
+    border-image: linear-gradient(var(--bar) calc(100% - 1px), var(--panel-line) 0) fill 0 / 0 / 0 100vw;
+}
+
+.site-name {
+    margin-right: auto;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
     text-decoration: none;
 }
 
-.back-link:hover { text-decoration: underline; }
+.site-menu {
+    width: min(19rem, 86vw);
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0.9rem;
+    color: var(--ink);
+    background: var(--surface-alt);
+    border: none;
+    border-right: 1px solid var(--panel-line);
+}
+
+.site-menu::backdrop { background: rgb(0 0 0 / 0.45); /* fixed: scrim */ }
+
+.site-menu-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--ui);
+    font-weight: 600;
+}
+
+.site-menu h2 {
+    margin: 0.9rem 0 0.15rem;
+    padding: 0 0.5rem;
+    font-family: var(--ui);
+    font-size: 0.82rem;
+    letter-spacing: 0;
+    color: var(--muted);
+}
+
+.site-menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-menu li a {
+    display: block;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: var(--ink);
+    border-radius: var(--radius);
+}
+
+.site-menu li a:hover { background: var(--surface-hover); }
+
+.site-menu li a[aria-current] {
+    color: var(--selected-ink);
+    background: var(--selected-bg);
+}
 
 /* The one-line subtitle under the h1. Also used for intro copy on index and
    colophon (formerly .intro there). */
@@ -104,9 +271,13 @@ hr {
     margin-bottom: 1rem;
 }
 
+/* Pushes what follows to the right-hand end of a row. */
+.spacer { flex: 1; }
+
 button {
+    min-height: 2.5rem;
     padding: 0.45rem 0.9rem;
-    font-family: inherit;
+    font-family: var(--ui);
     font-size: 0.95rem;
     line-height: 1.4;
     color: var(--ink);
@@ -120,7 +291,7 @@ button {
 button:hover { background: var(--surface-hover); }
 
 button.primary {
-    color: #fff;
+    color: var(--on-primary);
     background: var(--primary);
     border-color: var(--primary);
 }
@@ -131,6 +302,7 @@ button.primary:hover {
 }
 
 button.small {
+    min-height: 2rem;
     padding: 0.2rem 0.55rem;
     font-size: 0.8rem;
 }
@@ -165,14 +337,8 @@ button.primary:disabled:hover { background: var(--primary); }
 
 .segmented button.active {
     z-index: 1;
-    color: #fff;
-    background: var(--primary);
-    border-color: var(--primary);
-}
-
-.segmented button.active:hover {
-    background: var(--primary-dark);
-    border-color: var(--primary-dark);
+    color: var(--selected-ink);
+    background: var(--selected-bg);
 }
 
 /* ---- Form controls ---- */
@@ -185,6 +351,7 @@ input[type="date"],
 input[type="time"],
 select,
 textarea {
+    min-height: 2.5rem;
     padding: 0.45rem 0.6rem;
     font-family: inherit;
     font-size: 0.95rem;
@@ -204,14 +371,15 @@ textarea {
     resize: vertical;
 }
 
-select { padding-right: 0.4rem; }
+select {
+    padding-right: 0.4rem;
+    font-family: var(--ui);
+}
 
 label {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--muted);
+    font-family: var(--ui);
+    font-size: 0.88rem;
+    font-weight: 600;
 }
 
 /* A label stacked over its control. */
@@ -238,11 +406,9 @@ label.inline {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    font-family: var(--font);
     font-size: 0.9rem;
     font-weight: 400;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--ink);
     cursor: pointer;
 }
 
@@ -252,7 +418,7 @@ a:focus-visible,
 button:focus-visible,
 summary:focus-visible,
 [tabindex]:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--link);
     outline-offset: 2px;
 }
 
@@ -263,13 +429,13 @@ select:focus-visible,
 textarea:focus,
 textarea:focus-visible {
     outline: none; /* replaced by the ring below */
-    border-color: var(--primary);
+    border-color: var(--link);
     box-shadow: var(--focus-ring);
 }
 
 input[type="checkbox"]:focus-visible,
 input[type="radio"]:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--link);
     outline-offset: 2px;
 }
 
@@ -277,7 +443,7 @@ input[type="radio"]:focus-visible {
 .card {
     margin-bottom: 1rem;
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: 1px solid var(--panel-line);
     border-radius: var(--radius);
     overflow: hidden;
 }
@@ -287,15 +453,48 @@ input[type="radio"]:focus-visible {
     align-items: center;
     flex-wrap: wrap;
     gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    min-height: 2.9rem;
+    padding: 0.4rem 0.75rem;
+    font-family: var(--ui);
     font-size: 0.9rem;
+    font-weight: 600;
     background: var(--surface-alt);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--panel-line);
 }
 
-.card-header .spacer { flex: 1; }
-
 .card-body { padding: 0.75rem; }
+
+/* A textarea or <pre> that fills its card, edge to edge. */
+.card > textarea,
+.card > pre {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0.85rem;
+    background: none;
+    border: none;
+    border-radius: 0;
+}
+
+.card > textarea:focus,
+.card > textarea:focus-visible,
+.card > pre:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: -2px;
+    box-shadow: none;
+}
+
+/* Cards side by side: input beside output. Stacks at the breakpoint.
+   The theme decides if the cards are apart or share an edge. */
+.panes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: max(0px, var(--panel-gap));
+    margin-bottom: 1rem;
+}
+
+.panes > .card { margin-bottom: 0; }
+.panes > .card + .card { margin-left: min(0px, var(--panel-gap)); }
 
 /* ---- Status ---- */
 .status {
@@ -317,7 +516,7 @@ input[type="radio"]:focus-visible {
     padding: 0.2rem 0.6rem;
     font-family: var(--mono);
     font-size: 0.8rem;
-    color: var(--primary);
+    color: var(--link);
     background: var(--surface-alt);
     border: 1px solid var(--border);
     border-radius: var(--radius-pill);
@@ -358,10 +557,9 @@ td {
 }
 
 th {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-family: var(--ui);
+    font-size: 0.82rem;
+    font-weight: 600;
     color: var(--muted);
 }
 
@@ -404,8 +602,6 @@ footer {
     color: var(--muted);
     border-top: 1px solid var(--line);
 }
-
-footer a { color: var(--primary); }
 
 /* ---- Site chrome (index.html, colophon.html) ---- */
 /* The homepage search box. .finder-hint sits inside its right edge. */
@@ -464,15 +660,17 @@ footer a { color: var(--primary); }
 /* The homepage list: category | name | description. */
 .index-group {
     display: grid;
-    grid-template-columns: 9rem minmax(0, 1fr);
-    border-top: 1px solid var(--line);
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    border-top: 1px solid var(--panel-line);
     padding: 0.5rem 0;
 }
 
 .index-group h2 {
     margin: 0;
     padding: 0.35rem 0;
+    font-family: var(--ui);
     font-size: 0.95rem;
+    letter-spacing: 0;
     line-height: 1.5;
 }
 
@@ -485,7 +683,7 @@ footer a { color: var(--primary); }
 .index-row {
     position: relative;
     display: grid;
-    grid-template-columns: 13.5rem minmax(0, 1fr);
+    grid-template-columns: 17rem minmax(0, 1fr);
     gap: 0 1rem;
     padding: 0.35rem 0.6rem;
     border-radius: var(--radius);
@@ -493,8 +691,9 @@ footer a { color: var(--primary); }
 }
 
 .index-row a {
+    font-family: var(--ui);
+    font-size: 0.95rem;
     font-weight: 600;
-    text-decoration: none;
 }
 
 .index-row a::after {
@@ -509,7 +708,7 @@ footer a { color: var(--primary); }
 }
 
 .index-row a:focus-visible::after {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--link);
 }
 
 .index-row p {
@@ -524,12 +723,13 @@ footer a { color: var(--primary); }
 }
 
 .index-row.selected {
-    background: var(--info-bg);
+    background: var(--selected-bg);
 }
 
+.index-row.selected a,
 .index-row.selected p,
 .index-row.selected .index-cat {
-    color: var(--ink);
+    color: var(--selected-ink);
 }
 
 .index-row mark {
@@ -556,7 +756,7 @@ footer a { color: var(--primary); }
 
 /* Results keep the browse view's columns, so names stay put as you type. */
 .index-results .index-row {
-    grid-template-columns: 8.4rem 15.7rem minmax(0, 1fr);
+    grid-template-columns: 9.9rem 19.2rem minmax(0, 1fr);
     padding-left: 0;
     gap: 0;
 }
@@ -596,23 +796,15 @@ footer a { color: var(--primary); }
     font-size: 1.05rem;
 }
 
-.tool h3 a {
-    color: var(--primary);
-    text-decoration: none;
-}
-
-.tool h3 a:hover { text-decoration: underline; }
-
 .tool p { margin: 0.35rem 0; }
 
 .tool h3 a.hashref {
     font-weight: 400;
-    color: var(--border);
+    color: var(--muted);
 }
 
 .tool h3 a.hashref:hover {
-    color: var(--primary);
-    text-decoration: none;
+    color: var(--link);
 }
 
 .meta {
@@ -662,7 +854,32 @@ footer a { color: var(--primary); }
 
 /* ---- Responsive: the one breakpoint ---- */
 @media (max-width: 640px) {
-    h1 { font-size: 1.55rem; }
+    body { padding: 0 1rem 1.25rem; }
+
+    h1 {
+        margin-top: 1.1rem;
+        font-size: min(1.55rem, var(--h1-size));
+    }
+
+    /* Finger-sized controls; 16px text stops iOS zooming in on focus. */
+    button,
+    button.small,
+    select,
+    textarea,
+    input:not([type="checkbox"], [type="radio"], [type="range"]) { min-height: 2.75rem; }
+    input:not([type="checkbox"], [type="radio"]),
+    select,
+    textarea { font-size: 1rem; }
+
+    .site-name { flex: 1 0 100%; }
+    site-header select { flex: 1; }
+    .site-menu li a { padding: 0.6rem 0.5rem; }
+
+    .buttons .spacer { display: none; }
+    .buttons .segmented { width: 100%; }
+
+    .panes { grid-template-columns: minmax(0, 1fr); row-gap: max(0px, var(--panel-gap)); }
+    .panes > .card + .card { margin-left: 0; margin-top: min(0px, var(--panel-gap)); }
 
     .field-row {
         flex-direction: column;

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All looks - tools.julianwyngaard.dev</title>
+    <link rel="stylesheet" href="../tools.css">
+    <script src="../tools.js"></script>
+    <style>
+        .looks { display: flex; flex-wrap: wrap; gap: 1rem; }
+        .looks figure { margin: 0; }
+        .looks figcaption { margin-bottom: 0.25rem; font-size: 0.9rem; }
+        .looks iframe { display: block; border: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+    <site-header></site-header>
+    <h1>All looks</h1>
+    <p class="lede">See one page in every theme, light and dark. The frames work, so try the tool in them.</p>
+
+    <div class="field-row">
+        <div class="field">
+            <label for="page">Page</label>
+            <select id="page"></select>
+        </div>
+        <div class="field">
+            <label for="width">Width</label>
+            <select id="width">
+                <option value="1200">Desktop, 1200px</option>
+                <option value="390">Phone, 390px</option>
+            </select>
+        </div>
+    </div>
+
+    <main id="looks" class="looks"></main>
+
+    <script>
+        // ABOUTME: Shows one tool in all six looks side by side, for checking a new or changed tool.
+        // ABOUTME: Each frame is named look:theme:mode, which tools.js reads instead of the saved choice.
+
+        const page = document.getElementById('page');
+        const width = document.getElementById('width');
+        const looks = document.getElementById('looks');
+
+        function show() {
+            history.replaceState({}, '', '?' + new URLSearchParams({ page: page.value, width: width.value }));
+            const phone = width.value === '390';
+            const scale = phone ? 0.75 : 0.5;
+            const height = phone ? 844 : 900;
+            looks.replaceChildren(...['spec', 'clean', 'workbench'].flatMap(theme => ['light', 'dark'].map(mode => {
+                const figure = document.createElement('figure');
+                const caption = document.createElement('figcaption');
+                caption.textContent = `${theme}, ${mode}`;
+                const frame = document.createElement('iframe');
+                frame.name = `look:${theme}:${mode}`;
+                frame.title = caption.textContent;
+                frame.src = '../' + page.value + '.html';
+                frame.width = width.value;
+                frame.height = height;
+                frame.style.zoom = scale;
+                figure.append(caption, frame);
+                return figure;
+            })));
+        }
+
+        async function init() {
+            const { tools } = await (await fetch('../tools.json')).json();
+            const params = new URLSearchParams(location.search);
+            page.append(new Option('Homepage', 'index'), ...tools.map(tool => new Option(tool.name, tool.slug)));
+            if ([...page.options].some(option => option.value === params.get('page'))) page.value = params.get('page');
+            if (params.get('width') === '390') width.value = '390';
+            page.addEventListener('change', show);
+            width.addEventListener('change', show);
+            show();
+        }
+
+        init();
+    </script>
+</body>
+</html>

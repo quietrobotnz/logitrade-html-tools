@@ -6,6 +6,7 @@
     "build": "bash scripts/build.sh",
     "build:index": "node scripts/build-index.js",
     "build:colophon": "node scripts/build-colophon.js",
+    "check": "node scripts/check-styles.js",
     "serve": "npx serve ."
   },
   "repository": {

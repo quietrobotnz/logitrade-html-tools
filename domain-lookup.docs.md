@@ -59,3 +59,5 @@ Opening a link looks up only the selected domain (or every domain in compare vie
 2026-12-06 - Renamed from WHOIS Lookup to Domain Lookup; the address is now domain-lookup.html
 
 2026-12-24 - Pasting a URL or subdomain puts just the registered domain in the box; a comma inside a URL no longer splits it
+
+2026-12-25 - Works in all three site themes, in light and dark

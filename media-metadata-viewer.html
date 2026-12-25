@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Media Metadata Viewer - tools.julianwyngaard.dev</title>
     <link rel="stylesheet" href="tools.css">
+    <script src="tools.js"></script>
     <style>
         .media-metadata-viewer .dropzone {
             display: flex;
@@ -65,7 +66,7 @@
     </style>
 </head>
 <body class="media-metadata-viewer">
-    <a href="index.html" class="back-link">&larr; All Tools</a>
+    <site-header></site-header>
     <h1>Media Metadata Viewer</h1>
     <p class="lede">Drop a photo or video to preview it and inspect every metadata field the file carries.</p>
 
@@ -76,7 +77,7 @@
     </div>
 
     <main>
-        <input id="file" class="visually-hidden" type="file" tabindex="-1" accept="image/*,video/*,audio/*,.heic,.heif,.avif,.mov">
+        <input id="file" aria-label="Media file" class="visually-hidden" type="file" tabindex="-1" accept="image/*,video/*,audio/*,.heic,.heif,.avif,.mov">
 
         <div id="dropzone" class="dropzone" tabindex="0" role="button">
             <span id="drop-label">Drop an image or video here, or click to choose a file</span>

@@ -35,3 +35,7 @@ Remove click-tracking and UTM parameters from a URL while keeping everything els
 ## Created
 
 2026-08-30 - Initial implementation
+
+## Updated
+
+2026-12-25 - Works in all three site themes, in light and dark

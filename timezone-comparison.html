@@ -5,20 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Timezone Comparison - tools.julianwyngaard.dev</title>
     <link rel="stylesheet" href="tools.css">
+    <script src="tools.js"></script>
     <style>
         /* Tool-specific styles only. Tokens, base type, buttons, form controls,
            focus rings, status and footer all come from tools.css. */
         :root {
             --label-w: 190px;
-            --work-bg: #e2f2e6;
-            --work-ink: #2b7a45;
-            --doable-bg: #fbeacf;
-            --doable-ink: #9a6416;
-            --night-bg: #eef1f5;
-            --night-ink: #97a1b0;
-            --good: #2e9e57;
-            --sel-bg: #e1efff;
-            --now: #e8590c;
+            --work-bg: light-dark(#e2f2e6, #1b3a26);
+            --work-ink: light-dark(#226338, #a5dfb8);
+            --doable-bg: var(--warn-bg);
+            --doable-ink: var(--warn-ink);
+            --night-bg: light-dark(#eef0f2, #262a2f);
+            --night-ink: light-dark(#636c78, #a0a8b2);
+            --good: light-dark(#2e9e57, #3fb56b);
+            --sel-bg: var(--selected-bg);
+            --now: light-dark(#e8590c, #ff8a4c);
         }
 
         /* The panel around the controls. The fields themselves are a .field-row,
@@ -54,7 +55,7 @@
             overflow-y: auto;
             /* The one shadow in the repo: a floating dropdown needs to lift off
                the grid behind it. */
-            box-shadow: 0 0.5rem 1.5rem rgba(20, 30, 50, 0.14);
+            box-shadow: 0 0.5rem 1.5rem light-dark(rgb(20 30 50 / 0.14), rgb(0 0 0 / 0.5));
         }
         .suggestions:empty { display: none; }
         .suggestions li {
@@ -90,7 +91,7 @@
         .selected-banner .big {
             font-size: 1.5rem;
             font-weight: 700;
-            color: var(--primary);
+            color: var(--link);
             letter-spacing: -0.01em;
             font-variant-numeric: tabular-nums;
         }
@@ -142,12 +143,12 @@
             height: 1rem;
         }
         .overlap-cell.good { background: var(--good); }
-        .overlap-cell.sel { box-shadow: inset 1px 0 0 var(--primary), inset -1px 0 0 var(--primary); }
+        .overlap-cell.sel { box-shadow: inset 1px 0 0 var(--link), inset -1px 0 0 var(--link); }
         .overlap-cell.daybreak { border-left: 1px solid var(--border); }
         .overlap-cell.last-col { border-top-right-radius: calc(var(--radius) - 1px); border-right: none; }
         /* Cells sit edge to edge, so the shared ring is drawn inside the cell. */
         .overlap-cell:focus-visible {
-            outline: 2px solid var(--primary);
+            outline: 2px solid var(--link);
             outline-offset: -2px;
         }
         .cell.now-col, .overlap-cell.now-col { border-left: 2px solid var(--now); }
@@ -256,7 +257,7 @@
         .cell.night { background: var(--night-bg); color: var(--night-ink); }
         .cell.daybreak { border-left: 1px solid var(--border); }
         /* A wash of the primary, so the hover preview reads over any shading. */
-        .cell.hover:not(.sel) { background: rgba(0, 102, 204, 0.07); }
+        .cell.hover:not(.sel) { background: color-mix(in srgb, var(--link) 12%, var(--surface)); }
         .cell.half { font-size: 0.62rem; }
         .cell .abbr {
             display: block;
@@ -269,9 +270,9 @@
         .cell.ambiguous { position: relative; padding: 0.35rem 0; }
         .cell.sel {
             background: var(--sel-bg);
-            color: var(--primary);
+            color: var(--selected-ink);
             font-weight: 700;
-            box-shadow: inset 1px 0 0 var(--primary), inset -1px 0 0 var(--primary);
+            box-shadow: inset 1px 0 0 var(--link), inset -1px 0 0 var(--link);
         }
 
         .legend {
@@ -293,7 +294,7 @@
         .swatch.doable { background: var(--doable-bg); }
         .swatch.night { background: var(--night-bg); }
         .swatch.good { background: var(--good); border-color: var(--good); }
-        .swatch.sel { background: var(--sel-bg); box-shadow: inset 0 0 0 1.5px var(--primary); }
+        .swatch.sel { background: var(--sel-bg); box-shadow: inset 0 0 0 1.5px var(--link); }
         .swatch.now { background: var(--surface); border-left: 3px solid var(--now); border-radius: 0; width: 0.5rem; }
 
         .no-overlap {
@@ -321,7 +322,7 @@
     </style>
 </head>
 <body>
-    <a href="index.html" class="back-link">&larr; All Tools</a>
+    <site-header></site-header>
     <h1>Timezone Comparison</h1>
     <p class="lede">Line up working hours across places to find a meeting slot. Click any hour to see that moment everywhere at once.</p>
 
@@ -338,9 +339,9 @@
         <div class="field">
             <label>Working hours</label>
             <div class="work-hours">
-                <select id="work-start"></select>
+                <select id="work-start" aria-label="Working hours start"></select>
                 <span>to</span>
-                <select id="work-end"></select>
+                <select id="work-end" aria-label="Working hours end"></select>
             </div>
         </div>
         <div class="field search-wrap">

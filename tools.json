@@ -88,7 +88,7 @@
       "category": "data",
       "tags": ["convert", "json to yml"],
       "created": "2026-03-25",
-      "updated": "2026-03-25"
+      "updated": "2026-12-25"
     },
     {
       "slug": "yaml-to-json",
@@ -133,7 +133,7 @@
       "category": "misc",
       "tags": ["meeting", "world clock", "utc", "gmt", "hours"],
       "created": "2026-07-01",
-      "updated": "2026-08-29"
+      "updated": "2026-12-25"
     },
     {
       "slug": "media-metadata-viewer",
@@ -142,7 +142,7 @@
       "category": "image",
       "tags": ["exif", "photo", "image", "video", "audio", "gps", "camera"],
       "created": "2026-08-30",
-      "updated": "2026-08-30"
+      "updated": "2026-12-25"
     },
     {
       "slug": "url-cleaner",
@@ -151,7 +151,7 @@
       "category": "dev",
       "tags": ["link", "tracking", "utm", "strip", "params", "gclid", "fbclid"],
       "created": "2026-08-30",
-      "updated": "2026-08-30"
+      "updated": "2026-12-25"
     },
     {
       "slug": "domain-lookup",
@@ -160,7 +160,7 @@
       "category": "networking",
       "tags": ["network", "registrar", "owner", "expiry", "nameserver"],
       "created": "2026-12-05",
-      "updated": "2026-12-24"
+      "updated": "2026-12-25"
     }
   ],
   "categories": {
