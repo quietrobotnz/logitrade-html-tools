@@ -4,193 +4,49 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JSON to YAML - tools.julianwyngaard.dev</title>
-    <script src="https://cdn.jsdelivr.net/npm/js-yaml@4/dist/js-yaml.min.js"></script>
+    <link rel="stylesheet" href="tools.css">
+    <script src="tools.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
     <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 1rem;
-            line-height: 1.6;
-            color: #333;
-        }
-        h1 {
-            margin-bottom: 0.5rem;
-        }
-        .back-link {
-            display: inline-block;
-            margin-bottom: 1rem;
-            color: #0066cc;
-            text-decoration: none;
-        }
-        .back-link:hover {
-            text-decoration: underline;
-        }
-        button {
-            padding: 0.5rem 1rem;
-            font-size: 1rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            background: #f5f5f5;
-            cursor: pointer;
-        }
-        button:hover {
-            background: #e5e5e5;
-        }
-        button.primary {
-            background: #0066cc;
-            color: white;
-            border-color: #0066cc;
-        }
-        button.primary:hover {
-            background: #0055aa;
-        }
-        .buttons {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-            align-items: center;
-        }
-        .editor-layout {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-        .input-pane {
-            display: flex;
-            flex-direction: column;
-        }
-        .output-pane {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-        .output-section {
-            display: flex;
-            flex-direction: column;
-        }
-        .output-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.25rem;
-        }
-        .output-header label {
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: #555;
-        }
-        .output-header button {
-            padding: 0.25rem 0.5rem;
-            font-size: 0.8rem;
-        }
-        .input-pane label {
-            font-weight: 600;
-            margin-bottom: 0.25rem;
-            font-size: 0.9rem;
-            color: #555;
-        }
-        textarea {
-            width: 100%;
-            font-family: 'SF Mono', Monaco, Consolas, monospace;
-            font-size: 14px;
-            padding: 1rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            resize: vertical;
-        }
-        textarea:focus {
-            outline: none;
-            border-color: #0066cc;
-        }
-        .input-pane textarea {
-            height: 250px;
-        }
-        .output-section textarea {
-            height: 200px;
-        }
-        .status {
-            margin-top: 0.5rem;
-            padding: 0.5rem;
-            border-radius: 4px;
-            font-size: 0.9rem;
-        }
-        .status.success {
-            background: #d4edda;
-            color: #155724;
-        }
-        .status.error {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        .status.info {
-            background: #e7f3ff;
-            color: #004085;
-        }
-        .status:empty {
-            display: none;
-        }
-        footer {
-            margin-top: 2rem;
-            padding-top: 1rem;
-            border-top: 1px solid #eee;
-            color: #666;
-            font-size: 0.9rem;
-        }
-        @media (max-width: 768px) {
-            .input-pane textarea {
-                height: 200px;
-            }
-            .output-section textarea {
-                height: 150px;
-            }
+        .json-to-yaml textarea { height: 28rem; }
+
+        @media (max-width: 640px) {
+            .json-to-yaml textarea { height: 18rem; }
         }
     </style>
 </head>
 <body>
-    <a href="index.html" class="back-link">&larr; All Tools</a>
+    <site-header></site-header>
     <h1>JSON to YAML</h1>
-    <p>Paste JSON to convert it to YAML in multiple styles.</p>
+    <p class="lede">Paste JSON to convert it. The result updates as you type.</p>
 
     <div class="buttons">
-        <button onclick="clearAll()">Clear</button>
-        <button onclick="shareURL()">Share URL</button>
+        <div id="styles" class="segmented" role="group" aria-label="YAML style">
+            <button data-style="block">Block</button>
+            <button data-style="flow">Flow</button>
+            <button data-style="quoted">Quoted</button>
+        </div>
+        <span class="spacer"></span>
+        <button id="share" class="primary">Share URL</button>
+        <button id="clear">Clear</button>
     </div>
 
-    <div class="editor-layout">
-        <div class="input-pane">
-            <label for="json-input">JSON Input</label>
-            <textarea id="json-input" placeholder="Paste your JSON here..."></textarea>
-        </div>
+    <main class="json-to-yaml panes">
+        <section class="card">
+            <div class="card-header"><label for="input">JSON</label></div>
+            <textarea id="input" spellcheck="false" placeholder="Paste JSON here"></textarea>
+        </section>
+        <section class="card">
+            <div class="card-header">
+                <label for="output">YAML</label>
+                <span class="spacer"></span>
+                <button id="copy" class="small">Copy</button>
+            </div>
+            <textarea id="output" readonly spellcheck="false"></textarea>
+        </section>
+    </main>
 
-        <div class="output-pane">
-            <div class="output-section">
-                <div class="output-header">
-                    <label>Block Style</label>
-                    <button onclick="copyOutput('block-output')">Copy</button>
-                </div>
-                <textarea id="block-output" readonly></textarea>
-            </div>
-            <div class="output-section">
-                <div class="output-header">
-                    <label>Flow Style (Compact)</label>
-                    <button onclick="copyOutput('flow-output')">Copy</button>
-                </div>
-                <textarea id="flow-output" readonly></textarea>
-            </div>
-            <div class="output-section">
-                <div class="output-header">
-                    <label>Quoted Strings</label>
-                    <button onclick="copyOutput('quoted-output')">Copy</button>
-                </div>
-                <textarea id="quoted-output" readonly></textarea>
-            </div>
-        </div>
-    </div>
-
-    <div id="status" class="status"></div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
 
     <footer>
         <a href="index.html">tools.julianwyngaard.dev</a> |
@@ -199,172 +55,88 @@
     </footer>
 
     <script>
-        // ABOUTME: JSON to YAML converter with block, flow, and quoted string output styles
-        // ABOUTME: Uses js-yaml CDN, localStorage persistence, URL sharing, and live conversion
+        // ABOUTME: JSON to YAML converter with block, flow and quoted output styles.
+        // ABOUTME: Converts with js-yaml as you type; tools.js handles sharing, saving and the header.
 
-        const STORAGE_KEY = 'json-to-yaml-state';
-        const jsonInput = document.getElementById('json-input');
-        const blockOutput = document.getElementById('block-output');
-        const flowOutput = document.getElementById('flow-output');
-        const quotedOutput = document.getElementById('quoted-output');
-        const statusEl = document.getElementById('status');
+        const { createTool, showStatus, copyText } = Tools;
 
-        let debounceTimer = null;
+        const STYLES = {
+            block: { indent: 2, noArrayIndent: true },
+            flow: { flowLevel: 1, noArrayIndent: true },
+            quoted: { forceQuotes: true, quotingType: '"', noArrayIndent: true }
+        };
 
-        function showStatus(message, type) {
-            statusEl.textContent = message;
-            statusEl.className = 'status ' + type;
-            if (type === 'success' || type === 'info') {
-                setTimeout(() => {
-                    statusEl.textContent = '';
-                    statusEl.className = 'status';
-                }, 3000);
-            }
-        }
+        const SAMPLE = JSON.stringify({
+            server: { host: 'localhost', port: 8080, debug: true },
+            database: { url: 'postgres://localhost:5432/mydb', pool_size: 5, ssl: false },
+            features: ['auth', 'logging', 'rate-limit'],
+            version: '2.1.0',
+            maintainer: null
+        }, null, 2);
+
+        const input = document.getElementById('input');
+        const output = document.getElementById('output');
+        const styleButtons = [...document.querySelectorAll('#styles button')];
+        let style = 'block';
 
         function convert() {
-            const jsonStr = jsonInput.value;
-            statusEl.textContent = '';
-            statusEl.className = 'status';
-
-            if (!jsonStr.trim()) {
-                blockOutput.value = '';
-                flowOutput.value = '';
-                quotedOutput.value = '';
-                return;
-            }
-
+            output.value = '';
+            showStatus('');
+            if (!input.value.trim()) return;
             try {
-                const obj = JSON.parse(jsonStr);
-                blockOutput.value = jsyaml.dump(obj, { indent: 2, noArrayIndent: true });
-                flowOutput.value = jsyaml.dump(obj, { flowLevel: 1, noArrayIndent: true });
-                quotedOutput.value = jsyaml.dump(obj, { styles: { '!!str': 'double' }, noArrayIndent: true });
+                output.value = jsyaml.dump(JSON.parse(input.value), STYLES[style]);
             } catch (e) {
-                blockOutput.value = '';
-                flowOutput.value = '';
-                quotedOutput.value = '';
                 showStatus('Invalid JSON: ' + e.message, 'error');
             }
         }
 
-        function debouncedConvert() {
-            clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(convert, 200);
-        }
-
-        function copyOutput(id) {
-            const textarea = document.getElementById(id);
-            if (!textarea.value) {
-                showStatus('Nothing to copy', 'error');
-                return;
-            }
-            navigator.clipboard.writeText(textarea.value).then(() => {
-                showStatus('Copied to clipboard', 'success');
-            }).catch(() => {
-                textarea.select();
-                document.execCommand('copy');
-                showStatus('Copied to clipboard', 'success');
-            });
-        }
-
-        function clearAll() {
-            jsonInput.value = '';
-            blockOutput.value = '';
-            flowOutput.value = '';
-            quotedOutput.value = '';
-            statusEl.textContent = '';
-            statusEl.className = 'status';
-            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-            window.history.replaceState({}, '', window.location.pathname);
-        }
-
-        function shareURL() {
-            const json = jsonInput.value.trim();
-            if (!json) {
-                showStatus('Nothing to share', 'error');
-                return;
-            }
-            try {
-                JSON.parse(json);
-            } catch (e) {
-                showStatus('Cannot share invalid JSON: ' + e.message, 'error');
-                return;
-            }
-            const encoded = encodeURIComponent(json);
-            if (encoded.length > 1500) {
-                showStatus('JSON too large to share via URL (' + encoded.length + ' chars, max 1500)', 'error');
-                return;
-            }
-            const url = window.location.origin + window.location.pathname + '?json=' + encoded;
-            window.history.replaceState({}, '', '?json=' + encoded);
-            navigator.clipboard.writeText(url).then(() => {
-                showStatus('URL copied to clipboard', 'success');
-            }).catch(() => {
-                showStatus('URL updated - copy from address bar', 'info');
-            });
-        }
-
-        function saveToStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY, jsonInput.value);
-            } catch (e) {
-                console.warn('Failed to save to localStorage:', e);
+        function setStyle(name) {
+            style = name;
+            for (const button of styleButtons) {
+                const active = button.dataset.style === name;
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-pressed', active);
             }
         }
 
-        function loadFromStorage() {
-            try {
-                const stored = localStorage.getItem(STORAGE_KEY);
-                if (stored) {
-                    jsonInput.value = stored;
-                    return true;
-                }
-            } catch (e) {
-                console.warn('Failed to load from localStorage:', e);
-            }
-            return false;
-        }
+        const validStyle = name => Object.hasOwn(STYLES, name) ? name : 'block';
 
-        const SAMPLE_JSON = JSON.stringify({
-            "server": {
-                "host": "localhost",
-                "port": 8080,
-                "debug": true
+        const tool = createTool({
+            slug: 'json-to-yaml',
+            sample: { json: SAMPLE, style: 'block' },
+            empty: { json: '', style: 'block' },
+            getState: () => ({ json: input.value, style }),
+            setState: state => {
+                input.value = state.json;
+                setStyle(state.style);
+                convert();
             },
-            "database": {
-                "url": "postgres://localhost:5432/mydb",
-                "pool_size": 5,
-                "ssl": false
-            },
-            "features": ["auth", "logging", "rate-limit"],
-            "version": "2.1.0",
-            "maintainer": null
-        }, null, 2);
-
-        function init() {
-            const params = new URLSearchParams(window.location.search);
-            const jsonParam = params.get('json');
-
-            if (jsonParam) {
-                try {
-                    jsonInput.value = decodeURIComponent(jsonParam);
-                    showStatus('Loaded JSON from URL', 'info');
-                } catch (e) {
-                    showStatus('Failed to load JSON from URL', 'error');
-                }
-            } else if (!loadFromStorage()) {
-                jsonInput.value = SAMPLE_JSON;
-            }
-
-            convert();
-        }
-
-        jsonInput.addEventListener('input', () => {
-            debouncedConvert();
-            saveToStorage();
+            // Block is the default, so links made before styles were shared still match.
+            toParams: state => state.json.trim()
+                ? { json: state.json, style: state.style === 'block' ? '' : state.style }
+                : {},
+            fromParams: params => params.get('json')
+                ? { json: params.get('json'), style: validStyle(params.get('style')) }
+                : null,
+            validate: state => typeof state.json === 'string'
+                ? { json: state.json, style: validStyle(state.style) }
+                : null,
+            // Saved work used to be the JSON text on its own.
+            fromLegacy: json => json ? { json, style: 'block' } : null
         });
 
-        init();
+        input.addEventListener('input', () => {
+            convert();
+            tool.changed();
+        });
+        for (const button of styleButtons) {
+            button.addEventListener('click', () => {
+                setStyle(button.dataset.style);
+                convert();
+                tool.changed();
+            });
+        }
+        document.getElementById('copy').addEventListener('click', () => copyText(output.value));
     </script>
 </body>
 </html>

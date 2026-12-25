@@ -6,13 +6,14 @@ Inspired by [Simon Willison's tools](https://tools.simonwillison.net/) and his [
 
 ## Philosophy
 
-Each tool is a **standalone HTML file** with inline JavaScript and tool-specific CSS, sharing one small stylesheet (`tools.css`). This means:
+Each tool is a **standalone HTML file** with inline JavaScript and tool-specific CSS, sharing one stylesheet (`tools.css`) and one script (`tools.js`). This means:
 
 - **No build step** for the tools themselves
 - **CDN dependencies** - external libraries loaded from CDNs when needed
 - **Client-side only** - no server required, all processing happens in the browser
 - **URL state** - every tool stores its state in the URL for sharing
 - **Consistent chrome** - the same header, toolbar, status box, and footer on every tool
+- **Three themes** - Spec sheet (the default), Clean sheet and Workbench, each in light and dark, remembered in the browser
 
 ## Tools
 
@@ -74,7 +75,8 @@ A "behind the scenes" page showing each tool's description (from `.docs.md` file
 
 | Command | Description |
 |---------|-------------|
-| `npm run build` | Run all build scripts |
+| `npm run build` | Check the styles, then run all build scripts |
+| `npm run check` | Check theme contrast and fixed colours, and list tools not yet on the shared styles |
 | `npm run build:index` | Regenerate only index.html |
 | `npm run build:colophon` | Regenerate only colophon.html |
 | `npm run serve` | Start local dev server on port 3000 (prefer `npx serve . -l 3737`) |
@@ -112,16 +114,20 @@ To add a new category, just add it to the `categories` object with a unique key,
 ├── index.html              # Generated - tool listing by category
 ├── colophon.html           # Generated - tool history and descriptions
 ├── tools.json              # Source of truth for tools and categories
-├── tools.css               # Shared stylesheet linked by every page
-├── STYLE.md                # Style guide: tokens, components, copy strings
+├── tools.css               # Shared stylesheet: themes, tokens, components
+├── tools.js                # Shared script: header, theme choice, sharing, saving
+├── fonts/                  # JetBrains Mono, used by the Spec sheet theme
+├── STYLE.md                # Style guide: themes, tokens, components, copy strings
 ├── AGENTS.md               # Conventions and checklist for building tools
 ├── CLAUDE.md               # Includes AGENTS.md for Claude Code
 ├── [tool-name].html        # Individual tool files
 ├── [tool-name].docs.md     # Tool documentation
 ├── docs/
-│   └── tool-template.html  # Canonical skeleton for new tools
+│   ├── tool-template.html  # Canonical skeleton for new tools
+│   └── looks.html          # Shows one page in every theme, light and dark
 ├── scripts/                # Build scripts
 │   ├── build.sh            # Main build orchestrator
+│   ├── check-styles.js     # Fails the build on poor contrast or fixed colours
 │   ├── build-index.js      # Generates index.html
 │   ├── index-search.js     # Homepage search, inlined into index.html
 │   └── build-colophon.js   # Generates colophon.html

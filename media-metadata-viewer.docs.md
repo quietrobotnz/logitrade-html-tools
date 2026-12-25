@@ -39,3 +39,5 @@ Preview a photo, video, or audio file and inspect the metadata the browser and t
 ## Updated
 
 2026-08-30 - Renamed to Media Metadata Viewer (`media-metadata-viewer`)
+
+2026-12-25 - Works in all three site themes, in light and dark

@@ -11,6 +11,9 @@ cd "$ROOT_DIR"
 
 echo "Building Tools..."
 
+echo "  Checking styles..."
+node scripts/check-styles.js
+
 echo "  Generating index.html..."
 node scripts/build-index.js
 

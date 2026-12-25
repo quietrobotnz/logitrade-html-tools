@@ -86,9 +86,10 @@ function generateHTML(tools) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Colophon - tools.julianwyngaard.dev</title>
     <link rel="stylesheet" href="tools.css">
+    <script src="tools.js"></script>
 </head>
 <body>
-    <a href="index.html" class="back-link">&larr; All Tools</a>
+    <site-header></site-header>
     <h1>Colophon</h1>
     <p class="lede">
         Documentation and history for each tool in this collection.

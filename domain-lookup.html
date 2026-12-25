@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Domain Lookup (RDAP, formerly WHOIS) - tools.julianwyngaard.dev</title>
     <link rel="stylesheet" href="tools.css">
+    <script src="tools.js"></script>
     <style>
         /* Tool-specific styles, scoped under .domain-… classes. */
         .domain-message {
@@ -243,7 +244,7 @@
 
         .domain-tab-selected .chip,
         .domain-tab-selected .domain-tab-close {
-            color: #fff;
+            color: var(--on-primary);
             background: var(--primary);
             border-color: var(--primary);
         }
@@ -260,7 +261,7 @@
         /* The selected pill darkens on hover, as the selected segmented button does. */
         .domain-tab-selected .chip:hover,
         .domain-tab-selected .domain-tab-close:hover {
-            color: #fff;
+            color: var(--on-primary);
             background: var(--primary-dark);
             border-color: var(--primary-dark);
         }
@@ -273,7 +274,7 @@
         }
 
         .domain-compare-button[aria-pressed="true"] {
-            color: #fff;
+            color: var(--on-primary);
             background: var(--primary);
             border-color: var(--primary);
         }
@@ -409,7 +410,7 @@
             font-size: 0.9rem;
             font-weight: 600;
             text-align: left;
-            color: var(--primary);
+            color: var(--link);
             background: none;
             border: none;
             overflow-wrap: anywhere;
@@ -441,7 +442,7 @@
     </style>
 </head>
 <body>
-    <a href="index.html" class="back-link">&larr; All Tools</a>
+    <site-header></site-header>
     <h1>Domain Lookup (RDAP, formerly WHOIS)</h1>
     <p class="lede">Enter one or more domains to see who registered them, when, and how they are set up.</p>
 
