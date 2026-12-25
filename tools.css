@@ -800,7 +800,7 @@ footer {
 
 .tool h3 a.hashref {
     font-weight: 400;
-    color: var(--border);
+    color: var(--muted);
 }
 
 .tool h3 a.hashref:hover {
@@ -863,7 +863,10 @@ footer {
 
     /* Finger-sized controls; 16px text stops iOS zooming in on focus. */
     button,
-    select { min-height: 2.75rem; }
+    button.small,
+    select,
+    textarea,
+    input:not([type="checkbox"], [type="radio"], [type="range"]) { min-height: 2.75rem; }
     input:not([type="checkbox"], [type="radio"]),
     select,
     textarea { font-size: 1rem; }

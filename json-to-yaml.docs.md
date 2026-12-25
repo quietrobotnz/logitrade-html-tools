@@ -27,7 +27,7 @@ A browser-based tool for converting JSON to YAML in multiple styles.
 ## Technical Notes
 
 - All processing happens client-side; no data leaves your browser
-- Uses js-yaml 4.1.0 for YAML serialization
+- Uses js-yaml 4.3.3 for YAML serialization
 - URL sharing limited to ~1500 characters to ensure browser compatibility
 - Responsive layout: side-by-side on desktop, stacked on mobile
 

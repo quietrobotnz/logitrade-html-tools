@@ -263,7 +263,8 @@
         const fromURL = fromParams(new URLSearchParams(location.search));
         const saved = fromURL ? null : readSaved();
         setState(fromURL || saved || sample);
-        if (fromURL) showStatus('Loaded from URL');
+        // An error from running the tool matters more than where the state came from.
+        if (fromURL && !document.getElementById('status').textContent) showStatus('Loaded from URL');
         if (saved) save();
 
         document.getElementById('share').addEventListener('click', share);
