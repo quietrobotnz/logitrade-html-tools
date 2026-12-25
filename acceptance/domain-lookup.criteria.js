@@ -82,7 +82,7 @@ async function answerFrom(t, replies) {
     t.asked = [];
     t.accepts = {};
     const known = { [IANA]: rdap(SERVERS), [SUFFIXES]: { status: 200, contentType: 'text/plain', headers: CORS, body: SUFFIX_LIST }, ...replies };
-    await t.mock(url => !/^(127\.0\.0\.1|cdn\.jsdelivr\.net)$/.test(url.hostname), async route => {
+    await t.mock(url => ![new URL(t.base).hostname, 'cdn.jsdelivr.net'].includes(url.hostname), async route => {
         const url = route.request().url();
         t.asked.push(url);
         t.accepts[url] = route.request().headers().accept;
