@@ -2,8 +2,10 @@
 // ABOUTME: Runs each tool's acceptance criteria in a real browser, at desktop and phone size.
 // ABOUTME: Needs Playwright on the machine; writes results.json, results.md and screenshots to --out.
 
-// node acceptance/run.js [slug …] [--root dir] [--out dir] [--vendor dir] [--jobs n]
+// node acceptance/run.js [slug …] [--root dir] [--url site] [--out dir] [--vendor dir] [--jobs n]
 //   --root    the site to test (default: this repo). Point it at an older checkout to compare.
+//   --url     tests a site that is already online instead, such as https://tools.julianwyngaard.dev.
+//             --root must still hold the same version.
 //   --vendor  serves https://cdn.jsdelivr.net/npm/<path> from a folder, for machines without the CDN.
 
 const fs = require('fs');
@@ -19,6 +21,7 @@ const option = (name, fallback) => {
 const ROOT = path.resolve(option('root', path.join(__dirname, '..')));
 const OUT = path.resolve(option('out', path.join(require('os').tmpdir(), 'acceptance')));
 const VENDOR = option('vendor', '');
+const LIVE = option('url', '').replace(/\/$/, '');
 const JOBS = Number(option('jobs', 4));
 
 const SIZES = {
@@ -91,7 +94,7 @@ class Harness {
 
     // Skips the criterion as not verified when a live service can't be reached from here.
     async needsLive(url) {
-        const reached = await fetch(url, { signal: AbortSignal.timeout(5000) }).then(r => r.ok, () => false);
+        const reached = await fetch(url, { signal: AbortSignal.timeout(5000) }).then(() => true, () => false);
         if (!reached) this.notVerified(`${new URL(url).host} can't be reached from the machine that ran this`);
     }
 
@@ -203,8 +206,8 @@ async function main() {
         return { ...spec, slug, criteria: [...spec.criteria, ...common.filter(c => !(spec.skipCommon || []).includes(c.id))] };
     });
     const server = await serve();
-    const base = `http://127.0.0.1:${server.address().port}`;
-    const browser = await chromium.launch();
+    const base = LIVE || `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } } : {});
     const queue = specs.flatMap(spec => spec.criteria.flatMap(c => Object.keys(SIZES).map(size => ({ spec, c, size }))));
     const results = new Array(queue.length);
     let next = 0;

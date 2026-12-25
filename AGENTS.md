@@ -99,7 +99,7 @@ Use these exactly so the tools read as one product:
 - `npm run accept -- [slug]` runs a tool's criteria. Run it before every commit that touches the tool, and run them all after changing `tools.css` or `tools.js`.
 - A new tool, or a new feature, comes with its criteria. Change a criterion only when the intended behaviour changes, and say so in the PR.
 - "Not verified" means a live service could not be reached. It is not a pass.
-- `--root [folder]` tests another checkout, to compare before and after.
+- `--root [folder]` tests another checkout, to compare before and after. `--url https://tools.julianwyngaard.dev` tests the live site after a deploy.
 
 ## Verification
 
