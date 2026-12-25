@@ -149,6 +149,8 @@
     });
 
     // ---- Status ----------------------------------------------------------
+    const COPY_FAILED = 'Copy failed — select and copy manually';
+    const TOO_LONG = 'URL too long to share';
     let statusTimer = null;
 
     function showStatus(message, type = 'info') {
@@ -160,9 +162,14 @@
         if (message && type !== 'error') statusTimer = setTimeout(() => showStatus(''), 3000);
     }
 
+    // A failed Copy or Share is about the work as it was, so it goes once the work changes.
+    function clearStaleError() {
+        if ([COPY_FAILED, TOO_LONG].includes(document.getElementById('status').textContent)) showStatus('');
+    }
+
     // ---- Clipboard -------------------------------------------------------
     async function copyText(text, done = 'Copied to clipboard',
-        failed = ['Copy failed — select and copy manually', 'error']) {
+        failed = [COPY_FAILED, 'error']) {
         if (!text) {
             showStatus('Nothing to copy');
             return;
@@ -216,7 +223,10 @@
             timer = null;
             const state = getState();
             if (remember) writeStorage(key, JSON.stringify({ v: 2, state }));
-            if (!liveUrl) return;
+            if (!liveUrl) {
+                setURL(''); // a link shared earlier holds a secret the user has since changed
+                return;
+            }
             // Past the limit, a clean address is better than one holding older work.
             const qs = query(state);
             setURL(qs.length <= maxUrlLength ? qs : '');
@@ -224,6 +234,7 @@
 
         // Call after every change the user makes.
         function changed() {
+            clearStaleError();
             clearTimeout(timer);
             timer = setTimeout(save, SAVE_DELAY);
         }
@@ -239,13 +250,14 @@
         }
 
         async function share() {
+            if (timer !== null) save(); // or it would run later and undo setURL
             const qs = query(getState());
             if (!qs) {
                 showStatus('Nothing to share');
                 return;
             }
             if (qs.length > maxUrlLength) {
-                showStatus('URL too long to share', 'error');
+                showStatus(TOO_LONG, 'error');
                 return;
             }
             setURL(qs);

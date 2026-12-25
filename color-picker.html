@@ -433,11 +433,13 @@
         }
 
         function changed(typing) {
+            showStatus(''); // an image error no longer matters
             render(typing);
             tool.changed();
         }
 
         function pick(rgb) {
+            showStatus('');
             setRgb(rgb);
             render();
             settle();

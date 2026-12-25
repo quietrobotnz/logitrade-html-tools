@@ -507,6 +507,17 @@ module.exports = {
             }
         },
         {
+            id: 'image-bad-cleared',
+            text: 'The message about a bad image goes away once a colour is chosen another way',
+            async run(t) {
+                await t.open();
+                await openImage(t, Buffer.from('hello'), 'notes.txt', 'text/plain');
+                await t.until(async () => await t.status() === 'That file is not an image', 'the message about a text file');
+                await typeHex(t, '#ff6347');
+                t.is('message', await t.status(), '');
+            }
+        },
+        {
             id: 'recents',
             text: 'The last eight colours are kept, newest first, and choosing one again moves it to the front',
             async run(t) {

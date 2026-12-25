@@ -327,6 +327,43 @@ module.exports = {
             }
         },
         {
+            id: 'share-long-cleared',
+            text: 'The message about a token too long to share goes away once the token is changed',
+            async run(t) {
+                await decode(t, make({ alg: 'HS256' }, { long: 'x'.repeat(2000) }));
+                await t.page.getByRole('button', { name: 'Share URL' }).click();
+                await says(t, /too l(ong|arge)/);
+                await input(t).fill(TOKEN);
+                t.is('message', await t.status(), '');
+            }
+        },
+        {
+            id: 'share-then-edit',
+            text: 'After Share or an opened link, changing or deleting the token takes the old one out of the address',
+            change: 'The shared token used to stay in the address',
+            async run(t) {
+                const address = () => new URL(t.page.url()).search;
+                await decode(t, TOKEN);
+                const link = await t.share();
+                await input(t).fill(make({ alg: 'HS256' }, { sub: 'someone-else' }));
+                await t.until(() => address() === '', 'the shared token to leave the address');
+                await t.visit(link);
+                await input(t).fill('');
+                await t.until(() => address() === '', 'the opened token to leave the address');
+                t.is('address', address(), '');
+            }
+        },
+        {
+            id: 'share-at-once',
+            text: 'Pressing Share straight after typing keeps the token in the address',
+            async run(t) {
+                await decode(t, TOKEN);
+                await t.share();
+                await t.page.waitForTimeout(700); // longer than the pause before an edit is dealt with
+                t.is('address', t.params().get('jwt'), TOKEN);
+            }
+        },
+        {
             id: 'old-link',
             text: 'An old bookmark opens, even one longer than the new link limit',
             async run(t) {

@@ -81,7 +81,7 @@
             <div id="tab-encoded"></div>
         </section>
     </main>
-    <p class="jwt-note">Tokens stay in this page. They are not saved, and only go into the address bar when you press Share URL.</p>
+    <p class="jwt-note">Tokens stay in this page. They are not saved, and only go into the address bar when you press Share URL. Editing the token takes it out again.</p>
 
     <div id="status" class="status" role="status" aria-live="polite"></div>
 
@@ -252,7 +252,7 @@
         }
 
         // ---- Sharing and Clear -----------------------------------------------
-        createTool({
+        const tool = createTool({
             slug: 'jwt-decoder',
             liveUrl: false,
             save: false,
@@ -269,7 +269,10 @@
         });
 
         // ---- Events ----------------------------------------------------------
-        input.addEventListener('input', decode);
+        input.addEventListener('input', () => {
+            decode();
+            tool.changed();
+        });
         for (const button of viewButtons) {
             button.addEventListener('click', () => {
                 view = button.dataset.view;

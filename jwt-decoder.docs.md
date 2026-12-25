@@ -9,7 +9,7 @@ Decode and inspect JSON Web Tokens (JWT) in the browser, without sending or savi
 - Explains standard claims (`sub`, `iss`, `exp`, `iat` and others)
 - Shows times as UTC dates, with the original number beside them
 - Copy buttons for the header, the payload and each raw part
-- Never saves tokens, and puts one in the address bar only when you press Share URL
+- Never saves tokens, and puts one in the address bar only when you press Share URL. Editing the token takes it out again
 
 ## Usage
 
